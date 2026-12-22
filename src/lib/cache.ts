@@ -350,8 +350,36 @@ export const getCachedHomepageData = unstable_cache(
     );
     const discountedIds = new Set(discountedProducts.map(p => p.id));
     const regularProducts = formattedProducts.filter(p => !discountedIds.has(p.id));
-    // Prioritize discounted products first, then include regular products so every category tab has at least 4 matching items
-    const promoProducts = [...discountedProducts, ...regularProducts].slice(0, 250);
+    const orderedAll = [...discountedProducts, ...regularProducts];
+
+    // Guarantee up to 12 real products per homepage tab category (even for smaller categories like Hochlader)
+    const TAB_CATEGORY_SLUGS = [
+      'maehroboter',
+      'rasentraktoren',
+      'rasenmaeher',
+      'stromerzeuger',
+      'kettensaege-rasentrimmer',
+      'hochlader',
+    ];
+    const selectedMap = new Map<string, typeof formattedProducts[number]>();
+    for (const p of orderedAll.slice(0, 24)) {
+      selectedMap.set(p.id, p);
+    }
+    for (const slug of TAB_CATEGORY_SLUGS) {
+      let count = 0;
+      for (const p of orderedAll) {
+        if (count >= 12) break;
+        const matches =
+          p.categorySlug === slug ||
+          p.categories.some(c => c.slug === slug) ||
+          p.allCategories.toLowerCase().includes(slug);
+        if (matches) {
+          selectedMap.set(p.id, p);
+          count++;
+        }
+      }
+    }
+    const promoProducts = Array.from(selectedMap.values());
 
     const classify = (p: any) => {
       const t = p.title.toLowerCase();
