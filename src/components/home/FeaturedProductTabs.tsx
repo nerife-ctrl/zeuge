@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
 import Price from '@/components/Price';
-import curatedBicyclesData from '@/data/curatedBicycles.json';
 
 export interface ProductItem {
   id: string;
@@ -26,8 +25,6 @@ interface FeaturedProductTabsProps {
   initialProducts?: ProductItem[];
 }
 
-const fallbackBicycles: ProductItem[] = curatedBicyclesData as ProductItem[];
-
 interface TabDefinition {
   id: string;
   label: string;
@@ -38,63 +35,80 @@ interface TabDefinition {
 const TABS: TabDefinition[] = [
   {
     id: 'all',
-    label: 'Alle Fahrräder',
-    viewAllLabel: 'Mehr Fahrräder ansehen',
+    label: 'Alle Produkte',
+    viewAllLabel: 'Alle Produkte ansehen',
     viewAllHref: '/shop',
   },
   {
-    id: 'ebike',
-    label: '⚡ E-Bikes',
-    viewAllLabel: 'Alle E-Bikes ansehen',
-    viewAllHref: '/shop?category=e-bike',
+    id: 'maehroboter',
+    label: 'Mähroboter',
+    viewAllLabel: 'Alle Mähroboter ansehen',
+    viewAllHref: '/shop?category=maehroboter',
   },
   {
-    id: 'mtb',
-    label: '🚵 Mountainbikes',
-    viewAllLabel: 'Alle Mountainbikes ansehen',
-    viewAllHref: '/shop?category=mountainbike',
+    id: 'rasentraktoren',
+    label: 'Rasentraktoren',
+    viewAllLabel: 'Alle Rasentraktoren ansehen',
+    viewAllHref: '/shop?category=rasentraktoren',
   },
   {
-    id: 'gravel',
-    label: '🚴 Gravel & Road',
-    viewAllLabel: 'Alle Gravel- & Rennräder ansehen',
-    viewAllHref: '/shop?category=gravel',
+    id: 'rasenmaeher',
+    label: 'Rasenmäher',
+    viewAllLabel: 'Alle Rasenmäher ansehen',
+    viewAllHref: '/shop?category=rasenmaeher',
   },
   {
-    id: 'trekking',
-    label: '🏙️ Trekking & City',
-    viewAllLabel: 'Alle Trekking- & Cityräder ansehen',
-    viewAllHref: '/shop?category=trekking',
+    id: 'stromerzeuger',
+    label: 'Stromerzeuger',
+    viewAllLabel: 'Alle Stromerzeuger ansehen',
+    viewAllHref: '/shop?category=stromerzeuger',
   },
   {
-    id: 'cargo',
-    label: '🛒 Anhänger & Cargo',
-    viewAllLabel: 'Alle Anhänger & Lastenräder ansehen',
-    viewAllHref: '/shop?category=cargo',
+    id: 'werkzeuge',
+    label: 'Kettensägen & Werkzeuge',
+    viewAllLabel: 'Alle Werkzeuge ansehen',
+    viewAllHref: '/shop?category=kettensaege-rasentrimmer',
+  },
+  {
+    id: 'zubehoer',
+    label: 'Zubehör',
+    viewAllLabel: 'Alles Zubehör ansehen',
+    viewAllHref: '/shop?category=zubehoer',
   },
 ];
 
-function classifyProduct(p: ProductItem): 'ebike' | 'mtb' | 'gravel' | 'trekking' | 'cargo' | 'other' {
-  if (p.categorySlug === 'cargo' || p.categorySlug === 'mtb' || p.categorySlug === 'gravel' || p.categorySlug === 'trekking' || p.categorySlug === 'ebike') {
-    return p.categorySlug;
-  }
+function classifyProduct(
+  p: ProductItem
+): 'maehroboter' | 'rasentraktoren' | 'rasenmaeher' | 'stromerzeuger' | 'werkzeuge' | 'zubehoer' | 'other' {
+  const t = (
+    (p.title || '') +
+    ' ' +
+    (p.slug || '') +
+    ' ' +
+    (p.categoryName || '') +
+    ' ' +
+    (p.allCategories || '') +
+    ' ' +
+    (p.categories || []).map((c) => `${c.name} ${c.slug}`).join(' ')
+  ).toLowerCase();
 
-  const t = ((p.title || '') + ' ' + (p.slug || '') + ' ' + (p.categoryName || '') + ' ' + (p.allCategories || '')).toLowerCase();
-
-  if (t.includes('croozer') || t.includes('cargo') || t.includes('anhänger') || t.includes('kalle') || t.includes('long john') || t.includes('dreirad') || t.includes('trike')) {
-    return 'cargo';
+  if (t.includes('mähroboter') || t.includes('maehroboter') || t.includes('automower') || t.includes('navimow') || t.includes('roboter')) {
+    return 'maehroboter';
   }
-  if (t.includes('aim') || t.includes('mountainbike') || t.includes('mtb') || t.includes('hardtail') || t.includes('fully') || t.includes('reaction')) {
-    return 'mtb';
+  if (t.includes('rasentraktor') || t.includes('aufsitzrasenmäher') || t.includes('aufsitzmäher') || t.includes('frontmäher') || t.includes('traktor')) {
+    return 'rasentraktoren';
   }
-  if (t.includes('gravel') || t.includes('rennrad') || t.includes('cross') || t.includes('road')) {
-    return 'gravel';
+  if (t.includes('stromerzeuger') || t.includes('generator') || t.includes('inverter')) {
+    return 'stromerzeuger';
   }
-  if (t.includes('trekking') || t.includes('city') || t.includes('tour') || t.includes('tiefeinsteiger') || t.includes('trapez') || t.includes('diamant')) {
-    return 'trekking';
+  if (t.includes('kettensäge') || t.includes('kettensaege') || t.includes('rasentrimmer') || t.includes('heckenschere') || t.includes('motorsäge') || t.includes('freischneider') || t.includes('werkzeug') || t.includes('bohr') || t.includes('schleifer')) {
+    return 'werkzeuge';
   }
-  if (t.includes('e-bike') || t.includes('macina') || t.includes('wh') || t.includes('bosch') || t.includes('hybrid') || t.includes('pedelec')) {
-    return 'ebike';
+  if (t.includes('zubehör') || t.includes('zubehoer') || t.includes('ersatzteil') || t.includes('messer') || t.includes('akku') || t.includes('ladegerät')) {
+    return 'zubehoer';
+  }
+  if (t.includes('rasenmäher') || t.includes('rasenmaeher') || t.includes('mulchmäher') || t.includes('mäher')) {
+    return 'rasenmaeher';
   }
 
   return 'other';
@@ -106,20 +120,8 @@ export default function FeaturedProductTabs({ initialProducts }: FeaturedProduct
   const cartStore = useCartStore();
   const wishlistStore = useWishlistStore();
 
-  // Combine initial products with curated catalog fallbacks
   const allProducts: ProductItem[] = useMemo(() => {
-    if (initialProducts && initialProducts.length >= 12) {
-      return initialProducts;
-    }
-    const combined = [...(initialProducts || [])];
-    const seenIds = new Set(combined.map((p) => p.id || p.slug));
-    for (const b of fallbackBicycles) {
-      if (!seenIds.has(b.id) && !seenIds.has(b.slug)) {
-        combined.push(b);
-        seenIds.add(b.id);
-      }
-    }
-    return combined;
+    return initialProducts || [];
   }, [initialProducts]);
 
   // Active tab definition
@@ -130,25 +132,10 @@ export default function FeaturedProductTabs({ initialProducts }: FeaturedProduct
   // Filter products for active tab
   const displayedProducts = useMemo(() => {
     if (activeTab === 'all') {
-      // For Alle Fahrräder: show 8 products
       return allProducts.slice(0, 8);
     }
-    // For specific category: filter by classification, minimum 4 items guaranteed
     const filtered = allProducts.filter((p) => classifyProduct(p) === activeTab);
-    if (filtered.length >= 4) {
-      return filtered;
-    }
-    // Fallback: take from curated fallback for that category
-    const fallbacksForCat = fallbackBicycles.filter((b) => b.categorySlug === activeTab);
-    const combined = [...filtered];
-    const seen = new Set(combined.map((p) => p.id));
-    for (const fb of fallbacksForCat) {
-      if (!seen.has(fb.id)) {
-        combined.push(fb);
-        seen.add(fb.id);
-      }
-    }
-    return combined;
+    return filtered.length > 0 ? filtered.slice(0, 8) : allProducts.slice(0, 8);
   }, [allProducts, activeTab]);
 
   const hasSlideNavigation = displayedProducts.length > 4;
@@ -186,12 +173,12 @@ export default function FeaturedProductTabs({ initialProducts }: FeaturedProduct
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* 1. Header (Matching media_1795862608033_ec74ba4c.png) */}
         <div className="mb-8 sm:mb-10">
-          <span className="text-[#F28611] font-extrabold text-xs sm:text-sm uppercase tracking-wider block mb-1">
+          <span className="text-[#F4A51C] font-extrabold text-xs sm:text-sm uppercase tracking-wider block mb-1">
             TOP-ANGEBOTE &amp; BESTSELLER
           </span>
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-stone-900 tracking-tight leading-tight">
-              Ausgewählte Fahrräder &amp; E-Bikes
+              Ausgewählte Werkzeuge &amp; Rasenmäher
             </h2>
 
             {/* Slider Arrow Controls (when > 4 products) */}
@@ -237,7 +224,7 @@ export default function FeaturedProductTabs({ initialProducts }: FeaturedProduct
                   }}
                   className={`px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap select-none ${
                     isActive
-                      ? 'bg-[#F28611] text-white shadow-md shadow-orange-500/25 ring-2 ring-[#F28611]/30'
+                      ? 'bg-[#F4A51C] text-stone-950 shadow-md shadow-amber-500/25 ring-2 ring-[#F4A51C]/30'
                       : 'bg-white hover:bg-stone-100 text-stone-800 border border-stone-200/90 shadow-xs'
                   }`}
                 >
