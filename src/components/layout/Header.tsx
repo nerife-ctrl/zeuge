@@ -193,7 +193,7 @@ export default function Header({
 
                     {/* Category Mega-Menu Dropdown (3 Horizontal Columns) */}
                     {isCategoryDropdownOpen && (
-                      <div className="absolute right-0 mt-3 w-[calc(100vw-2rem)] sm:w-[680px] bg-[#0B131E]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl p-5 z-50 text-white animate-in fade-in zoom-in-95 duration-150">
+                      <div className="absolute right-0 mt-3 w-[calc(100vw-2rem)] sm:w-[760px] bg-[#0B131E]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl p-5 z-50 text-white animate-in fade-in zoom-in-95 duration-150">
                         <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
                           <span className="text-xs font-bold uppercase tracking-wider text-stone-300">
                             Kategorien entdecken
@@ -289,7 +289,7 @@ export default function Header({
 
                           {/* Column 3: Forst, Pool & Transport */}
                           <div className="space-y-1">
-                            <div className="px-2.5 pb-1.5 text-[11px] uppercase font-extrabold tracking-wider text-[#F4A51C] border-b border-white/10 mb-1.5">
+                            <div className="px-2.5 pb-1.5 text-[11px] uppercase font-extrabold tracking-wider text-[#F4A51C] border-b border-white/10 mb-1.5 whitespace-nowrap">
                               Forst, Pool &amp; Transport
                             </div>
                             <Link

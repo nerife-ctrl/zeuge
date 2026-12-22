@@ -32,7 +32,8 @@ const defaultCategories = [
     desc: 'Inverter, Diesel & Notstrom',
     icon: (
       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        <rect x="3" y="6" width="18" height="12" rx="2" strokeWidth="1.8" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M6 6V4h12v2M6 18v2M18 18v2M12.5 8.5L9.5 12h3l-1 3.5 3-3.5h-3l1-3.5z" />
       </svg>
     ),
   },
@@ -52,7 +53,7 @@ const defaultCategories = [
     desc: 'Forst & Gartenpflege',
     icon: (
       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M3 14h6l1.5-5H5.5L3 14zm0 0v3h6v-3m1.5-2h9a2 2 0 010 4h-9m-4-7V7h3v2" />
       </svg>
     ),
   },
