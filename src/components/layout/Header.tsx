@@ -254,10 +254,9 @@ export default function Header({
                           <Link
                             href="/product-category/stromerzeuger"
                             onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center justify-between px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            className="flex items-center px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
                           >
                             <span>Stromerzeuger</span>
-                            <span className="text-[9px] bg-white/10 text-stone-300 px-1.5 py-0.5 rounded font-bold">339</span>
                           </Link>
                           <Link
                             href="/product-category/inverter-generator"

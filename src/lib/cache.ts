@@ -109,10 +109,25 @@ export const getCachedSettings = unstable_cache(
 export const getCachedProductBySlug = async (slug: string) => {
   return unstable_cache(
     async () => {
-      const encodedSlugLower = encodeURIComponent(slug).toLowerCase();
-      const encodedSlugUpper = encodeURIComponent(slug);
       let decodedSlug = slug;
       try { decodedSlug = decodeURIComponent(slug); } catch (e) {}
+      let doubleDecodedSlug = decodedSlug;
+      try { doubleDecodedSlug = decodeURIComponent(decodedSlug); } catch (e) {}
+
+      const encodedSlugLower = encodeURIComponent(doubleDecodedSlug).toLowerCase();
+      const encodedSlugUpper = encodeURIComponent(doubleDecodedSlug);
+      const m2ToEncoded = doubleDecodedSlug.replace(/m²/gi, 'm%c2%b2').replace(/m2\b/gi, 'm%c2%b2');
+      const m2ToPlain = doubleDecodedSlug.replace(/m²/gi, 'm2').replace(/m%c2%b2/gi, 'm2');
+
+      const candidateSlugs = Array.from(new Set([
+        slug,
+        decodedSlug,
+        doubleDecodedSlug,
+        encodedSlugLower,
+        encodedSlugUpper,
+        m2ToEncoded,
+        m2ToPlain,
+      ].filter(Boolean)));
 
       const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(slug);
 
@@ -120,10 +135,7 @@ export const getCachedProductBySlug = async (slug: string) => {
         where: { 
           isDeleted: false,
           OR: [
-            { slug: slug },
-            { slug: encodedSlugLower },
-            { slug: encodedSlugUpper },
-            { slug: decodedSlug },
+            ...candidateSlugs.map((s) => ({ slug: s })),
             ...(isUuid ? [{ id: slug }] : [])
           ]
         },

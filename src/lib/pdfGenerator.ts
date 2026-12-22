@@ -3,40 +3,63 @@ import prisma from '@/lib/prisma';
 import fs from 'fs';
 import path from 'path';
 
-// Format currency according to Portuguese locale (pt-PT)
+// Unified order number format used across invoices, emails, and storefront
+export function formatOrderNumber(order: { id: string; orderNumber?: string | null }): string {
+  if (order.orderNumber && order.orderNumber.trim()) {
+    return order.orderNumber.trim();
+  }
+  return `WR-${order.id.slice(0, 8).toUpperCase()}`;
+}
+
+// Format currency according to German locale (de-DE)
 const formatPrice = (price: number) => {
-  return new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(price);
+  return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(price);
 };
 
-// Format date in European Portuguese (pt-PT)
+// Format date in German (de-DE)
 const formatDate = (date: Date) => {
-  return new Intl.DateTimeFormat('pt-PT', { dateStyle: 'long' }).format(date);
+  return new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' }).format(date);
 };
 
 const formatPaymentMethod = (method: string) => {
   switch (method?.toUpperCase()) {
     case 'BANK_TRANSFER':
-      return 'Transferência Bancária';
+      return 'Banküberweisung (Vorkasse)';
     case 'STRIPE':
-      return 'Cartão de Crédito / Débito';
+      return 'Kredit- / Debitkarte';
     case 'PAYPAL':
       return 'PayPal';
-    case 'MBWAY':
-      return 'MB WAY';
-    case 'MULTIBANCO':
-      return 'Multibanco';
+    case 'KLARNA':
+      return 'Klarna';
     default:
-      return method || 'N/A';
+      return method || 'Vorkasse';
+  }
+};
+
+const formatOrderStatus = (status: string) => {
+  switch (status?.toUpperCase()) {
+    case 'PENDING':
+      return 'Ausstehend';
+    case 'PROCESSING':
+      return 'In Bearbeitung';
+    case 'SHIPPED':
+      return 'Versendet';
+    case 'DELIVERED':
+      return 'Zugestellt';
+    case 'CANCELLED':
+      return 'Storniert';
+    default:
+      return status || 'In Bearbeitung';
   }
 };
 
 export async function generateInvoicePDF(order: any): Promise<Buffer> {
   let logoBuffer: Buffer | null = null;
-  let storeName = 'Lenha & Carvão Silva Dias';
-  let companyName = 'SILVA DIAS – Comércio de Lenha e Carvão, Lda.';
-  let companyAddress = 'Alto Almosquia, 2750-000 Cascais – Portugal';
-  let companyEmail = 'info@lenhaecarvaosilvadias.com';
-  
+  let storeName = 'WERKZEUGE RASENMAHER';
+  const companyName = 'WERKZEUGE RASENMAHER';
+  let companyAddress = 'Grazer Str. 29, 40789 Monheim, Deutschland';
+  let companyEmail = 'info@werkzeugerasenmaher.de';
+
   try {
     const settingsDb = await prisma.setting.findMany({
       where: {
@@ -49,55 +72,40 @@ export async function generateInvoicePDF(order: any): Promise<Buffer> {
             'CONTACT_ADDRESS',
             'FOOTER_ADDRESS_1',
             'CONTACT_EMAIL_DISPLAY',
-            'FOOTER_SUPPORT_EMAIL'
-          ]
-        }
-      }
+            'FOOTER_SUPPORT_EMAIL',
+          ],
+        },
+      },
     });
     const sMap = settingsDb.reduce((acc, s) => ({ ...acc, [s.key]: s.value }), {} as Record<string, string>);
-    
-    if (sMap.STORE_NAME) storeName = sMap.STORE_NAME;
-    else if (sMap.NEXT_PUBLIC_STORE_NAME) storeName = sMap.NEXT_PUBLIC_STORE_NAME;
 
-    if (sMap.CONTACT_ADDRESS) companyAddress = sMap.CONTACT_ADDRESS;
-    else if (sMap.FOOTER_ADDRESS_1) companyAddress = sMap.FOOTER_ADDRESS_1;
+    if (sMap.STORE_NAME && !/lenha|silva dias|fahrrad/i.test(sMap.STORE_NAME)) storeName = sMap.STORE_NAME;
+    else if (sMap.NEXT_PUBLIC_STORE_NAME && !/lenha|silva dias|fahrrad/i.test(sMap.NEXT_PUBLIC_STORE_NAME)) storeName = sMap.NEXT_PUBLIC_STORE_NAME;
 
-    if (sMap.CONTACT_EMAIL_DISPLAY) companyEmail = sMap.CONTACT_EMAIL_DISPLAY;
-    else if (sMap.FOOTER_SUPPORT_EMAIL) companyEmail = sMap.FOOTER_SUPPORT_EMAIL;
+    if (sMap.CONTACT_ADDRESS && !/cascais|portugal/i.test(sMap.CONTACT_ADDRESS)) companyAddress = sMap.CONTACT_ADDRESS;
+    else if (sMap.FOOTER_ADDRESS_1 && !/cascais|portugal/i.test(sMap.FOOTER_ADDRESS_1)) companyAddress = sMap.FOOTER_ADDRESS_1;
 
-    // Remote logo attempt
-    const logoSetting = sMap['HEADER_LOGO_IMAGE'] || sMap['STYLE2_LOGO'];
-    if (logoSetting && /^https?:\/\//i.test(logoSetting)) {
-      try {
-        const res = await fetch(logoSetting);
-        if (res.ok) {
-          const ab = await res.arrayBuffer();
-          logoBuffer = Buffer.from(ab);
-        }
-      } catch (err) {
-        console.warn('Failed to fetch remote logo for PDF invoice:', err);
-      }
-    }
-  } catch (e) {
+    if (sMap.CONTACT_EMAIL_DISPLAY && !/lenha|example\.com/i.test(sMap.CONTACT_EMAIL_DISPLAY)) companyEmail = sMap.CONTACT_EMAIL_DISPLAY;
+    else if (sMap.FOOTER_SUPPORT_EMAIL && !/lenha|example\.com/i.test(sMap.FOOTER_SUPPORT_EMAIL)) companyEmail = sMap.FOOTER_SUPPORT_EMAIL;
+  } catch {
     // ignore
   }
 
-  // Robust local logo fallback (public/logo.png is the primary high-res logo)
-  if (!logoBuffer) {
-    const candidatePaths = [
-      path.join(process.cwd(), 'public', 'logo.png'),
-      path.join(process.cwd(), 'public', 'logo-flame.png'),
-      path.join(process.cwd(), 'public', 'logo.jpg')
-    ];
-    for (const p of candidatePaths) {
-      try {
-        if (fs.existsSync(/*turbopackIgnore: true*/ p)) {
-          logoBuffer = fs.readFileSync(/*turbopackIgnore: true*/ p);
-          break;
-        }
-      } catch {}
-    }
+  // Primary local brand logo: public/logo-werkzeuge-rasenmaher.png
+  const candidatePaths = [
+    path.join(process.cwd(), 'public', 'logo-werkzeuge-rasenmaher.png'),
+    path.join(process.cwd(), 'public', 'favicon-werkzeuge-rasenmaher.png'),
+  ];
+  for (const p of candidatePaths) {
+    try {
+      if (fs.existsSync(/*turbopackIgnore: true*/ p)) {
+        logoBuffer = fs.readFileSync(/*turbopackIgnore: true*/ p);
+        break;
+      }
+    } catch {}
   }
+
+  const orderNumber = formatOrderNumber(order);
 
   return new Promise((resolve, reject) => {
     try {
@@ -109,324 +117,222 @@ export async function generateInvoicePDF(order: any): Promise<Buffer> {
       doc.on('error', (err) => reject(err));
 
       // Customer details extraction
-      let customerName = 'Consumidor Final';
+      let customerName = 'Kunde';
       let customerEmail = order.user?.email || '';
       let customerPhone = '';
-      let customerNif = '';
       let customerAddress = '';
       let shippingCost = 0;
       let shippingMethodName = '';
 
       if (order.destinationAddress) {
         try {
-          const metadata = typeof order.destinationAddress === 'string'
-            ? JSON.parse(order.destinationAddress)
-            : order.destinationAddress;
+          const parsed =
+            typeof order.destinationAddress === 'string'
+              ? JSON.parse(order.destinationAddress)
+              : order.destinationAddress;
 
-          const billing = metadata?.billing || metadata?.shipping;
-          if (billing) {
-            customerName = `${billing.firstName || ''} ${billing.lastName || ''}`.trim() || customerName;
-            customerEmail = billing.email || customerEmail;
-            customerPhone = billing.phone || '';
-            customerNif = billing.nif || billing.taxId || metadata?.nif || '';
-            const street = [billing.address1, billing.address2, billing.address].filter(Boolean).join(', ');
-            const cityPostal = [billing.postalCode, billing.zipCode, billing.city].filter(Boolean).join(' ');
-            customerAddress = [street, cityPostal, billing.country].filter(Boolean).join('\n').trim();
-          }
+          const billing = parsed.billing || parsed;
+          const shipping = parsed.shipping || billing;
 
-          if (typeof metadata?.shippingCost === 'number') {
-            shippingCost = metadata.shippingCost;
-          }
-          if (metadata?.shippingMethodName) {
-            shippingMethodName = metadata.shippingMethodName;
-          }
-        } catch (e) {
-          // ignore
+          const fn = billing.firstName || shipping.firstName || '';
+          const ln = billing.lastName || shipping.lastName || '';
+          if (fn || ln) customerName = `${fn} ${ln}`.trim();
+          if (billing.email) customerEmail = billing.email;
+          if (billing.phone) customerPhone = billing.phone;
+
+          const addrParts = [
+            billing.address || shipping.address,
+            [billing.postalCode || shipping.postalCode, billing.city || shipping.city].filter(Boolean).join(' '),
+            billing.country || shipping.country,
+          ].filter(Boolean);
+          customerAddress = addrParts.join(', ');
+
+          if (parsed.shippingCost !== undefined) shippingCost = Number(parsed.shippingCost) || 0;
+          if (parsed.shippingMethod) shippingMethodName = String(parsed.shippingMethod);
+        } catch {
+          customerAddress = String(order.destinationAddress);
         }
       }
 
-      // Render document parts
-      generateHeader(doc, logoBuffer, storeName, companyName, companyAddress, companyEmail);
-      generateCustomerInformation(
-        doc,
-        order,
-        customerName,
-        customerEmail,
-        customerPhone,
-        customerNif,
-        customerAddress
-      );
-      generateInvoiceTable(doc, order, shippingCost, shippingMethodName);
-      generateFooter(doc, companyEmail);
+      // 1. Header with dark badge behind transparent logo
+      const headerTop = 45;
+      if (logoBuffer) {
+        try {
+          doc.save();
+          doc.roundedRect(50, headerTop, 165, 48, 6).fill('#0B131E');
+          doc.restore();
+          doc.image(logoBuffer, 58, headerTop + 6, { fit: [149, 36], align: 'center', valign: 'center' });
+        } catch {
+          doc.fillColor('#F4A51C').fontSize(16).font('Helvetica-Bold').text(storeName, 50, headerTop + 12);
+        }
+      } else {
+        doc.fillColor('#F4A51C').fontSize(16).font('Helvetica-Bold').text(storeName, 50, headerTop + 12);
+      }
+
+      doc
+        .fillColor('#0B131E')
+        .font('Helvetica-Bold')
+        .fontSize(22)
+        .text('RECHNUNG', 230, headerTop, { align: 'right' })
+        .font('Helvetica-Bold')
+        .fontSize(9)
+        .fillColor('#334155')
+        .text(companyName, 230, headerTop + 26, { align: 'right' })
+        .font('Helvetica')
+        .fontSize(8.5)
+        .fillColor('#64748b')
+        .text(companyAddress, 230, headerTop + 38, { align: 'right' })
+        .text(`E-Mail: ${companyEmail} | www.rasenmaherwerkzeuge.de`, 230, headerTop + 50, { align: 'right' });
+
+      // 2. Order & Customer Info
+      doc
+        .fillColor('#0B131E')
+        .font('Helvetica-Bold')
+        .fontSize(13)
+        .text('Bestell- & Rechnungsdaten', 50, 125);
+
+      doc.strokeColor('#e2e8f0').lineWidth(1).moveTo(50, 143).lineTo(545, 143).stroke();
+
+      const infoTop = 155;
+
+      // Left column: Single unified Order/Invoice Number
+      doc
+        .fontSize(9)
+        .font('Helvetica')
+        .fillColor('#64748b')
+        .text('Bestell- / Rechnungsnr.:', 50, infoTop)
+        .font('Helvetica-Bold')
+        .fillColor('#0B131E')
+        .text(orderNumber, 165, infoTop)
+
+        .font('Helvetica')
+        .fillColor('#64748b')
+        .text('Rechnungsdatum:', 50, infoTop + 16)
+        .fillColor('#0B131E')
+        .text(formatDate(new Date(order.createdAt || Date.now())), 165, infoTop + 16)
+
+        .fillColor('#64748b')
+        .text('Zahlungsart:', 50, infoTop + 32)
+        .font('Helvetica-Bold')
+        .fillColor('#D98E0E')
+        .text(formatPaymentMethod(order.paymentMethod), 165, infoTop + 32)
+
+        .font('Helvetica')
+        .fillColor('#64748b')
+        .text('Bestellstatus:', 50, infoTop + 48)
+        .fillColor('#0B131E')
+        .text(formatOrderStatus(order.status), 165, infoTop + 48);
+
+      // Right column: Customer
+      doc
+        .font('Helvetica-Bold')
+        .fillColor('#0B131E')
+        .text('Rechnungsadresse:', 330, infoTop)
+        .font('Helvetica')
+        .fillColor('#334155')
+        .text(customerName, 330, infoTop + 16)
+        .text(customerEmail, 330, infoTop + 30);
+
+      let rightY = infoTop + 44;
+      if (customerPhone) {
+        doc.text(`Tel.: ${customerPhone}`, 330, rightY);
+        rightY += 14;
+      }
+      if (customerAddress) {
+        doc.text(customerAddress, 330, rightY, { width: 215 });
+      }
+
+      // 3. Items Table
+      const tableTop = 245;
+      doc.rect(50, tableTop, 495, 24).fill('#0B131E');
+      doc
+        .fillColor('#ffffff')
+        .font('Helvetica-Bold')
+        .fontSize(9)
+        .text('Artikel', 58, tableTop + 7, { width: 260 })
+        .text('Menge', 325, tableTop + 7, { width: 50, align: 'center' })
+        .text('Einzelpreis', 380, tableTop + 7, { width: 75, align: 'right' })
+        .text('Gesamt', 460, tableTop + 7, { width: 78, align: 'right' });
+
+      let y = tableTop + 32;
+      const items = Array.isArray(order.items) ? order.items : [];
+      let itemsSubtotal = 0;
+
+      for (const item of items) {
+        const title = item.product?.title || item.title || 'Produkt';
+        const qty = Number(item.quantity) || 1;
+        const unitPrice = Number(item.price) || 0;
+        const lineTotal = qty * unitPrice;
+        itemsSubtotal += lineTotal;
+
+        if (y > 700) {
+          doc.addPage();
+          y = 50;
+        }
+
+        doc
+          .fillColor('#1e293b')
+          .font('Helvetica')
+          .fontSize(9)
+          .text(title, 58, y, { width: 260 })
+          .text(String(qty), 325, y, { width: 50, align: 'center' })
+          .text(formatPrice(unitPrice), 380, y, { width: 75, align: 'right' })
+          .font('Helvetica-Bold')
+          .text(formatPrice(lineTotal), 460, y, { width: 78, align: 'right' });
+
+        y += 24;
+        doc.strokeColor('#f1f5f9').lineWidth(0.75).moveTo(50, y - 5).lineTo(545, y - 5).stroke();
+      }
+
+      // 4. Totals
+      const total = Number(order.totalAmount) || itemsSubtotal + shippingCost;
+      y += 12;
+
+      doc
+        .font('Helvetica')
+        .fontSize(9.5)
+        .fillColor('#475569')
+        .text('Zwischensumme:', 350, y, { width: 105, align: 'right' })
+        .fillColor('#0B131E')
+        .text(formatPrice(itemsSubtotal), 460, y, { width: 78, align: 'right' });
+
+      y += 18;
+      doc
+        .fillColor('#475569')
+        .text(shippingMethodName ? `Versand (${shippingMethodName}):` : 'Versandkosten:', 300, y, { width: 155, align: 'right' })
+        .fillColor('#0B131E')
+        .text(shippingCost === 0 ? 'Kostenlos' : formatPrice(shippingCost), 460, y, { width: 78, align: 'right' });
+
+      y += 22;
+      doc.strokeColor('#0B131E').lineWidth(1.2).moveTo(350, y - 4).lineTo(545, y - 4).stroke();
+
+      doc
+        .font('Helvetica-Bold')
+        .fontSize(11)
+        .fillColor('#0B131E')
+        .text('Gesamtbetrag (inkl. MwSt.):', 280, y + 4, { width: 175, align: 'right' })
+        .fillColor('#D98E0E')
+        .text(formatPrice(total), 460, y + 4, { width: 78, align: 'right' });
+
+      // 5. Footer
+      doc
+        .font('Helvetica')
+        .fontSize(8)
+        .fillColor('#64748b')
+        .text(
+          `Vielen Dank für Ihre Bestellung bei ${companyName}! Bei Fragen erreichen Sie uns unter ${companyEmail}.`,
+          50,
+          760,
+          { align: 'center', width: 495 }
+        )
+        .text(`${companyName} · ${companyAddress} · www.rasenmaherwerkzeuge.de`, 50, 774, {
+          align: 'center',
+          width: 495,
+        });
 
       doc.end();
     } catch (err) {
       reject(err);
     }
   });
-}
-
-function generateHeader(
-  doc: typeof PDFDocument,
-  logoBuffer: Buffer | null,
-  storeName: string,
-  companyName: string,
-  companyAddress: string,
-  companyEmail: string
-) {
-  const headerTop = 45;
-
-  if (logoBuffer) {
-    try {
-      doc.image(logoBuffer, 50, headerTop, { width: 140, height: 45, fit: [140, 45] });
-    } catch (e) {
-      doc
-        .fillColor('#ea580c')
-        .fontSize(18)
-        .font('Helvetica-Bold')
-        .text(storeName, 50, headerTop + 10);
-    }
-  } else {
-    doc
-      .fillColor('#ea580c')
-      .fontSize(18)
-      .font('Helvetica-Bold')
-      .text(storeName, 50, headerTop + 10);
-  }
-
-  doc
-    .fillColor('#1e293b')
-    .font('Helvetica-Bold')
-    .fontSize(22)
-    .text('FATURA', 200, headerTop, { align: 'right' })
-    .font('Helvetica-Bold')
-    .fontSize(9)
-    .fillColor('#334155')
-    .text(companyName, 200, headerTop + 26, { align: 'right' })
-    .font('Helvetica')
-    .fontSize(8.5)
-    .fillColor('#64748b')
-    .text(companyAddress, 200, headerTop + 38, { align: 'right' })
-    .text(`E-mail: ${companyEmail} | www.lenhaecarvaosilvadias.com`, 200, headerTop + 50, { align: 'right' })
-    .moveDown();
-}
-
-function generateCustomerInformation(
-  doc: typeof PDFDocument,
-  order: any,
-  customerName: string,
-  customerEmail: string,
-  customerPhone: string,
-  customerNif: string,
-  customerAddress: string
-) {
-  doc
-    .fillColor('#1e293b')
-    .font('Helvetica-Bold')
-    .fontSize(14)
-    .text('Dados da Encomenda & Faturação', 50, 130);
-
-  generateHr(doc, 148);
-
-  const customerInformationTop = 160;
-
-  // Left Column: Order details
-  doc
-    .fontSize(9)
-    .font('Helvetica')
-    .fillColor('#64748b')
-    .text('Fatura N.º:', 50, customerInformationTop)
-    .font('Helvetica-Bold')
-    .fillColor('#1e293b')
-    .text(`SD-${order.id.slice(-6).toUpperCase()}`, 150, customerInformationTop)
-
-    .font('Helvetica')
-    .fillColor('#64748b')
-    .text('Data de Emissão:', 50, customerInformationTop + 15)
-    .font('Helvetica')
-    .fillColor('#1e293b')
-    .text(formatDate(new Date(order.createdAt)), 150, customerInformationTop + 15)
-
-    .font('Helvetica')
-    .fillColor('#64748b')
-    .text('Método de Pagamento:', 50, customerInformationTop + 30)
-    .font('Helvetica-Bold')
-    .fillColor('#ea580c')
-    .text(formatPaymentMethod(order.paymentMethod), 150, customerInformationTop + 30)
-
-    .font('Helvetica')
-    .fillColor('#64748b')
-    .text('Estado da Encomenda:', 50, customerInformationTop + 45)
-    .font('Helvetica')
-    .fillColor('#1e293b')
-    .text(order.status === 'PAID' ? 'Pago' : order.status === 'SHIPPED' ? 'Expedido' : order.status === 'PROCESSING' ? 'Em Processamento' : 'Pendente', 150, customerInformationTop + 45);
-
-  // Right Column: Client details
-  doc
-    .font('Helvetica-Bold')
-    .fillColor('#64748b')
-    .fontSize(9)
-    .text('Faturado a:', 320, customerInformationTop)
-    .font('Helvetica-Bold')
-    .fillColor('#1e293b')
-    .fontSize(10)
-    .text(customerName, 320, customerInformationTop + 13)
-    .font('Helvetica')
-    .fontSize(9)
-    .fillColor('#334155');
-
-  let currentY = customerInformationTop + 27;
-
-  if (customerNif) {
-    doc.text(`NIF: ${customerNif}`, 320, currentY);
-    currentY += 13;
-  } else {
-    doc.text('NIF: Consumidor Final', 320, currentY);
-    currentY += 13;
-  }
-
-  if (customerEmail) {
-    doc.text(`E-mail: ${customerEmail}`, 320, currentY);
-    currentY += 13;
-  }
-
-  if (customerPhone) {
-    doc.text(`Telefone: ${customerPhone}`, 320, currentY);
-    currentY += 13;
-  }
-
-  if (customerAddress) {
-    doc.text(customerAddress.replace(/\n/g, ', '), 320, currentY, { width: 230 });
-  }
-
-  generateHr(doc, 240);
-}
-
-function generateInvoiceTable(
-  doc: typeof PDFDocument,
-  order: any,
-  shippingCost: number,
-  shippingMethodName: string
-) {
-  const invoiceTableTop = 265;
-
-  doc.font('Helvetica-Bold').fontSize(9).fillColor('#1e293b');
-  generateTableRow(
-    doc,
-    invoiceTableTop,
-    'Artigo / Descrição',
-    'Qtd.',
-    'Preço Unit.',
-    'Total'
-  );
-  generateHr(doc, invoiceTableTop + 18);
-  doc.font('Helvetica').fontSize(9).fillColor('#334155');
-
-  let position = invoiceTableTop + 26;
-  
-  if (order.orderItems && order.orderItems.length > 0) {
-    for (let i = 0; i < order.orderItems.length; i++) {
-      const item = order.orderItems[i];
-      const title = item.product?.title || 'Artigo';
-      const quantity = item.quantity;
-      const price = item.price;
-      const lineTotal = quantity * price;
-
-      generateTableRow(
-        doc,
-        position,
-        title.length > 48 ? title.substring(0, 48) + '...' : title,
-        quantity.toString(),
-        formatPrice(price),
-        formatPrice(lineTotal)
-      );
-
-      generateHr(doc, position + 18);
-      position += 26;
-    }
-  }
-
-  // Calculate totals & tax
-  const subTotal = order.orderItems?.reduce((sum: number, it: any) => sum + (it.price * it.quantity), 0) || order.total;
-  const shippingLabel = shippingCost === 0
-    ? `Gratuito${shippingMethodName ? ` (${shippingMethodName})` : ''}`
-    : formatPrice(shippingCost);
-
-  // Approximate IVA portion for informational breakdown (23% legal standard)
-  const ivaRate = 0.23;
-  const baseLiquida = order.total / (1 + ivaRate);
-  const valorIva = order.total - baseLiquida;
-
-  let totalsY = position + 15;
-
-  doc.font('Helvetica').fontSize(9).fillColor('#64748b');
-  doc.text('Subtotal:', 340, totalsY, { width: 100, align: 'right' });
-  doc.font('Helvetica').fillColor('#1e293b').text(formatPrice(subTotal), 450, totalsY, { width: 100, align: 'right' });
-
-  totalsY += 16;
-  doc.font('Helvetica').fillColor('#64748b').text('Portes de Envio:', 340, totalsY, { width: 100, align: 'right' });
-  doc.font('Helvetica').fillColor('#1e293b').text(shippingLabel, 450, totalsY, { width: 100, align: 'right' });
-
-  totalsY += 16;
-  doc.font('Helvetica').fillColor('#64748b').text('IVA (Incluído ~23%):', 340, totalsY, { width: 100, align: 'right' });
-  doc.font('Helvetica').fillColor('#1e293b').text(formatPrice(valorIva), 450, totalsY, { width: 100, align: 'right' });
-
-  totalsY += 20;
-  generateHr(doc, totalsY - 4);
-  doc.font('Helvetica-Bold').fontSize(11).fillColor('#ea580c');
-  doc.text('Total da Fatura:', 320, totalsY, { width: 120, align: 'right' });
-  doc.text(formatPrice(order.total), 450, totalsY, { width: 100, align: 'right' });
-  doc.font('Helvetica');
-}
-
-function generateFooter(doc: typeof PDFDocument, companyEmail: string) {
-  doc
-    .fontSize(9)
-    .font('Helvetica-Bold')
-    .fillColor('#1e293b')
-    .text(
-      'Agradecemos a sua preferência e confiança!',
-      50,
-      695,
-      { align: 'center', width: 500 }
-    )
-    .font('Helvetica')
-    .fontSize(8)
-    .fillColor('#64748b')
-    .text(
-      `Para qualquer esclarecimento, apoio ao cliente ou questão técnica, contacte-nos através do e-mail ${companyEmail}.`,
-      50,
-      710,
-      { align: 'center', width: 500 }
-    )
-    .text(
-      'Documento de conferência de encomenda emitido por computador em conformidade com as normas aplicáveis.',
-      50,
-      722,
-      { align: 'center', width: 500 }
-    );
-}
-
-function generateTableRow(
-  doc: typeof PDFDocument,
-  y: number,
-  item: string,
-  quantity: string,
-  unitCost: string,
-  lineTotal: string
-) {
-  doc
-    .text(item, 50, y, { width: 280 })
-    .text(quantity, 335, y, { width: 45, align: 'right' })
-    .text(unitCost, 385, y, { width: 75, align: 'right' })
-    .text(lineTotal, 465, y, { width: 85, align: 'right' });
-}
-
-function generateHr(doc: typeof PDFDocument, y: number) {
-  doc
-    .strokeColor('#e2e8f0')
-    .lineWidth(1)
-    .moveTo(50, y)
-    .lineTo(550, y)
-    .stroke();
 }
