@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCartStore } from '@/store/cartStore';
@@ -116,6 +116,7 @@ function classifyProduct(
 
 export default function FeaturedProductTabs({ initialProducts }: FeaturedProductTabsProps) {
   const [activeTab, setActiveTab] = useState('all');
+  const [isSliderPaused, setIsSliderPaused] = useState(false);
   const sliderRef = useRef<HTMLDivElement>(null);
   const cartStore = useCartStore();
   const wishlistStore = useWishlistStore();
@@ -129,16 +130,50 @@ export default function FeaturedProductTabs({ initialProducts }: FeaturedProduct
     return TABS.find((t) => t.id === activeTab) || TABS[0];
   }, [activeTab]);
 
-  // Filter products for active tab
+  // Filter products for active tab: minimum 4 items guaranteed, up to 12 for smooth auto-slide
   const displayedProducts = useMemo(() => {
     if (activeTab === 'all') {
-      return allProducts.slice(0, 8);
+      return allProducts.slice(0, 12);
     }
     const filtered = allProducts.filter((p) => classifyProduct(p) === activeTab);
-    return filtered.length > 0 ? filtered.slice(0, 8) : allProducts.slice(0, 8);
+    if (filtered.length >= 4) {
+      return filtered.slice(0, 12);
+    }
+    // Guarantee at least 4 products by padding with other products (no duplicates)
+    const combined = [...filtered];
+    const seen = new Set(combined.map((p) => p.id));
+    for (const p of allProducts) {
+      if (combined.length >= 4) break;
+      if (!seen.has(p.id)) {
+        combined.push(p);
+        seen.add(p.id);
+      }
+    }
+    return combined;
   }, [allProducts, activeTab]);
 
   const hasSlideNavigation = displayedProducts.length > 4;
+
+  // Auto-slide when more than 4 products are present (pauses on hover, loops cleanly)
+  useEffect(() => {
+    if (!hasSlideNavigation || isSliderPaused) return;
+
+    const timer = setInterval(() => {
+      const el = sliderRef.current;
+      if (!el) return;
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 10) return;
+
+      if (el.scrollLeft >= maxScroll - 16) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        const step = el.clientWidth / (window.innerWidth >= 1024 ? 4 : window.innerWidth >= 640 ? 2 : 1);
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    }, 3500);
+
+    return () => clearInterval(timer);
+  }, [hasSlideNavigation, isSliderPaused, activeTab]);
 
   const scrollSlider = (direction: 'left' | 'right') => {
     if (sliderRef.current) {
@@ -235,9 +270,8 @@ export default function FeaturedProductTabs({ initialProducts }: FeaturedProduct
           </div>
         </div>
 
-        {/* 3. Products Container (Grid for Alle Fahrräder / Carousel Slider for Category when > 4) */}
-        {activeTab === 'all' ? (
-          /* "Alle Fahrräder": 8 products grid in 2 rows of 4 */
+        {/* 3. Products Container: Auto-sliding carousel when > 4 products, static 4-col grid otherwise */}
+        {!hasSlideNavigation ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {displayedProducts.map((prod) => (
               <ProductCard
@@ -250,8 +284,11 @@ export default function FeaturedProductTabs({ initialProducts }: FeaturedProduct
             ))}
           </div>
         ) : (
-          /* Specific Category Slider: min 4 items, horizontal slide with snap */
-          <div className="relative group/slider">
+          <div
+            className="relative group/slider"
+            onMouseEnter={() => setIsSliderPaused(true)}
+            onMouseLeave={() => setIsSliderPaused(false)}
+          >
             <div
               ref={sliderRef}
               className="flex gap-5 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory py-2 px-0.5"

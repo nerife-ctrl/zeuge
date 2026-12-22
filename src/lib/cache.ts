@@ -344,10 +344,14 @@ export const getCachedHomepageData = unstable_cache(
       reviews: p.reviews,
     }));
 
-    const promoProducts = formattedProducts.filter(p =>
+    const discountedProducts = formattedProducts.filter(p =>
       (p.compareAtPrice && p.compareAtPrice > p.price) ||
       (p.discountLabel && p.discountLabel.trim() !== '')
     );
+    const discountedIds = new Set(discountedProducts.map(p => p.id));
+    const regularProducts = formattedProducts.filter(p => !discountedIds.has(p.id));
+    // Prioritize discounted products first, then include regular products so every category tab has at least 4 matching items
+    const promoProducts = [...discountedProducts, ...regularProducts].slice(0, 250);
 
     const classify = (p: any) => {
       const t = p.title.toLowerCase();
