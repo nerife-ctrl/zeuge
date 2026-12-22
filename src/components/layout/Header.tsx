@@ -191,136 +191,143 @@ export default function Header({
                       </svg>
                     </button>
 
-                    {/* Category Dropdown */}
+                    {/* Category Mega-Menu Dropdown (3 Horizontal Columns) */}
                     {isCategoryDropdownOpen && (
-                      <div className="absolute right-0 mt-3 w-72 sm:w-80 bg-[#0B131E]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl p-3 z-50 text-white animate-in fade-in zoom-in-95 duration-150 max-h-[80vh] overflow-y-auto">
-                        <Link
-                          href="/shop"
-                          onClick={() => setIsCategoryDropdownOpen(false)}
-                          className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-white transition mb-2"
-                        >
-                          <span>Alle Produkte</span>
-                          <span className="text-[10px] text-[#F4A51C] font-bold">Shop →</span>
-                        </Link>
-
-                        {/* Group 1: Rasen & Garten */}
-                        <div className="px-3 pt-1.5 pb-1 text-[10px] uppercase font-bold tracking-wider text-[#F4A51C]/90">
-                          Rasen &amp; Garten
-                        </div>
-                        <div className="space-y-0.5 mb-2">
+                      <div className="absolute right-0 mt-3 w-[calc(100vw-2rem)] sm:w-[680px] bg-[#0B131E]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl p-5 z-50 text-white animate-in fade-in zoom-in-95 duration-150">
+                        <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+                          <span className="text-xs font-bold uppercase tracking-wider text-stone-300">
+                            Kategorien entdecken
+                          </span>
                           <Link
-                            href="/product-category/rasenmaeher"
+                            href="/shop"
                             onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center justify-between px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-[#F4A51C] text-xs font-bold text-white hover:text-stone-950 transition"
                           >
-                            <span>Rasenmäher</span>
-                            <span className="text-[9px] bg-[#F4A51C]/20 text-[#F4A51C] px-1.5 py-0.5 rounded font-black">TOP</span>
-                          </Link>
-                          <Link
-                            href="/product-category/maehroboter"
-                            onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
-                          >
-                            <span>Mähroboter</span>
-                          </Link>
-                          <Link
-                            href="/product-category/rasentraktoren"
-                            onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
-                          >
-                            <span>Rasentraktoren</span>
-                          </Link>
-                          <Link
-                            href="/product-category/akku-rasenmaeher"
-                            onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
-                          >
-                            <span>Akku-Rasenmäher</span>
-                          </Link>
-                          <Link
-                            href="/product-category/benzin-rasenmaeher"
-                            onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
-                          >
-                            <span>Benzin-Rasenmäher</span>
+                            <span>Alle Produkte</span>
+                            <span>→</span>
                           </Link>
                         </div>
 
-                        {/* Group 2: Strom & Energie */}
-                        <div className="px-3 pt-2 pb-1 text-[10px] uppercase font-bold tracking-wider text-[#F4A51C]/90 border-t border-white/10">
-                          Strom &amp; Energie
-                        </div>
-                        <div className="space-y-0.5 mb-2">
-                          <Link
-                            href="/product-category/stromerzeuger"
-                            onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
-                          >
-                            <span>Stromerzeuger</span>
-                          </Link>
-                          <Link
-                            href="/product-category/inverter-generator"
-                            onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
-                          >
-                            <span>Inverter-Generator</span>
-                          </Link>
-                          <Link
-                            href="/product-category/diesel-generator"
-                            onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
-                          >
-                            <span>Diesel-Generator</span>
-                          </Link>
-                          <Link
-                            href="/product-category/notstromaggregat"
-                            onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
-                          >
-                            <span>Notstromaggregat</span>
-                          </Link>
-                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                          {/* Column 1: Rasen & Garten */}
+                          <div className="space-y-1">
+                            <div className="px-2.5 pb-1.5 text-[11px] uppercase font-extrabold tracking-wider text-[#F4A51C] border-b border-white/10 mb-1.5">
+                              Rasen &amp; Garten
+                            </div>
+                            <Link
+                              href="/product-category/rasenmaeher"
+                              onClick={() => setIsCategoryDropdownOpen(false)}
+                              className="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            >
+                              <span>Rasenmäher</span>
+                              <span className="text-[9px] bg-[#F4A51C]/20 text-[#F4A51C] px-1.5 py-0.5 rounded font-black">TOP</span>
+                            </Link>
+                            <Link
+                              href="/product-category/maehroboter"
+                              onClick={() => setIsCategoryDropdownOpen(false)}
+                              className="flex items-center px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            >
+                              <span>Mähroboter</span>
+                            </Link>
+                            <Link
+                              href="/product-category/rasentraktoren"
+                              onClick={() => setIsCategoryDropdownOpen(false)}
+                              className="flex items-center px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            >
+                              <span>Rasentraktoren</span>
+                            </Link>
+                            <Link
+                              href="/product-category/akku-rasenmaeher"
+                              onClick={() => setIsCategoryDropdownOpen(false)}
+                              className="flex items-center px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            >
+                              <span>Akku-Rasenmäher</span>
+                            </Link>
+                            <Link
+                              href="/product-category/benzin-rasenmaeher"
+                              onClick={() => setIsCategoryDropdownOpen(false)}
+                              className="flex items-center px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            >
+                              <span>Benzin-Rasenmäher</span>
+                            </Link>
+                          </div>
 
-                        {/* Group 3: Forst, Pool & Transport */}
-                        <div className="px-3 pt-2 pb-1 text-[10px] uppercase font-bold tracking-wider text-[#F4A51C]/90 border-t border-white/10">
-                          Forst, Pool &amp; Transport
-                        </div>
-                        <div className="space-y-0.5">
-                          <Link
-                            href="/product-category/kettensaege-rasentrimmer"
-                            onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
-                          >
-                            <span>Kettensäge &amp; Rasentrimmer</span>
-                          </Link>
-                          <Link
-                            href="/product-category/poolroboter"
-                            onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
-                          >
-                            <span>Poolroboter</span>
-                          </Link>
-                          <Link
-                            href="/product-category/schneefraesen"
-                            onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
-                          >
-                            <span>Schneefräsen</span>
-                          </Link>
-                          <Link
-                            href="/product-category/hochlader"
-                            onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
-                          >
-                            <span>Hochlader</span>
-                          </Link>
-                          <Link
-                            href="/product-category/zubehoer"
-                            onClick={() => setIsCategoryDropdownOpen(false)}
-                            className="flex items-center px-3 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
-                          >
-                            <span>Zubehör</span>
-                          </Link>
+                          {/* Column 2: Strom & Energie */}
+                          <div className="space-y-1">
+                            <div className="px-2.5 pb-1.5 text-[11px] uppercase font-extrabold tracking-wider text-[#F4A51C] border-b border-white/10 mb-1.5">
+                              Strom &amp; Energie
+                            </div>
+                            <Link
+                              href="/product-category/stromerzeuger"
+                              onClick={() => setIsCategoryDropdownOpen(false)}
+                              className="flex items-center px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            >
+                              <span>Stromerzeuger</span>
+                            </Link>
+                            <Link
+                              href="/product-category/inverter-generator"
+                              onClick={() => setIsCategoryDropdownOpen(false)}
+                              className="flex items-center px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            >
+                              <span>Inverter-Generator</span>
+                            </Link>
+                            <Link
+                              href="/product-category/diesel-generator"
+                              onClick={() => setIsCategoryDropdownOpen(false)}
+                              className="flex items-center px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            >
+                              <span>Diesel-Generator</span>
+                            </Link>
+                            <Link
+                              href="/product-category/notstromaggregat"
+                              onClick={() => setIsCategoryDropdownOpen(false)}
+                              className="flex items-center px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            >
+                              <span>Notstromaggregat</span>
+                            </Link>
+                          </div>
+
+                          {/* Column 3: Forst, Pool & Transport */}
+                          <div className="space-y-1">
+                            <div className="px-2.5 pb-1.5 text-[11px] uppercase font-extrabold tracking-wider text-[#F4A51C] border-b border-white/10 mb-1.5">
+                              Forst, Pool &amp; Transport
+                            </div>
+                            <Link
+                              href="/product-category/kettensaege-rasentrimmer"
+                              onClick={() => setIsCategoryDropdownOpen(false)}
+                              className="flex items-center px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            >
+                              <span>Kettensäge &amp; Rasentrimmer</span>
+                            </Link>
+                            <Link
+                              href="/product-category/poolroboter"
+                              onClick={() => setIsCategoryDropdownOpen(false)}
+                              className="flex items-center px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            >
+                              <span>Poolroboter</span>
+                            </Link>
+                            <Link
+                              href="/product-category/schneefraesen"
+                              onClick={() => setIsCategoryDropdownOpen(false)}
+                              className="flex items-center px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            >
+                              <span>Schneefräsen</span>
+                            </Link>
+                            <Link
+                              href="/product-category/hochlader"
+                              onClick={() => setIsCategoryDropdownOpen(false)}
+                              className="flex items-center px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            >
+                              <span>Hochlader</span>
+                            </Link>
+                            <Link
+                              href="/product-category/zubehoer"
+                              onClick={() => setIsCategoryDropdownOpen(false)}
+                              className="flex items-center px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
+                            >
+                              <span>Zubehör</span>
+                            </Link>
+                          </div>
                         </div>
                       </div>
                     )}
