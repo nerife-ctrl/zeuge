@@ -388,8 +388,8 @@ export default function WooCommerceImportModal() {
         return;
       }
 
-      // Import batch by batch
-      const perPage = 2; // 2 par 2 pour progression fluide et réactive sans timeout
+      // Import batch by batch (5 per page with automatic retry on transient errors/timeouts)
+      const perPage = 5;
       const totalPages = Math.ceil(total / perPage);
 
       for (let page = 1; page <= totalPages; page++) {
@@ -397,44 +397,54 @@ export default function WooCommerceImportModal() {
           window.dispatchEvent(new Event('user-activity'));
         }
 
-        try {
-          const batchRes = await importWooCommerceProductsBatch(url, consumerKey, consumerSecret, page, perPage, catFilter);
-          if (batchRes.success && batchRes.results) {
-            accumulatedLogs = [...accumulatedLogs, ...batchRes.results];
-            currentSuccess += (batchRes.successCount || 0);
-            currentAlreadyExists += (batchRes.alreadyExistsCount || 0);
-            currentFailed += (batchRes.failedCount || 0);
+        let batchRes: Awaited<ReturnType<typeof importWooCommerceProductsBatch>> | null = null;
+        let lastError: string | null = null;
 
-            setImportLogs([...accumulatedLogs]);
-            setLiveSuccessCount(currentSuccess);
-            setLiveAlreadyExistsCount(currentAlreadyExists);
-            setLiveFailedCount(currentFailed);
-            setImportedProducts(accumulatedLogs.length);
-          } else if (!batchRes.success) {
-            currentFailed++;
-            const failedBatchItem: WcProductImportItemResult = {
-              id: page,
-              name: `Lot #${page}`,
-              status: 'FAILED',
-              error: batchRes.message || 'Erreur lors du traitement du lot'
-            };
-            accumulatedLogs = [...accumulatedLogs, failedBatchItem];
-            setImportLogs([...accumulatedLogs]);
-            setLiveFailedCount(currentFailed);
-            setImportedProducts(accumulatedLogs.length);
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
+            const res = await importWooCommerceProductsBatch(url, consumerKey, consumerSecret, page, perPage, catFilter);
+            if (res.success) {
+              batchRes = res;
+              lastError = null;
+              break;
+            }
+            lastError = res.message || 'Erreur lors du traitement du lot';
+          } catch (batchErr: any) {
+            lastError = batchErr?.message || 'Erreur réseau ou délai dépassé';
           }
-        } catch (batchErr: any) {
+          if (attempt < 3) {
+            await new Promise((r) => setTimeout(r, attempt * 1500));
+          }
+        }
+
+        if (batchRes && batchRes.success && batchRes.results) {
+          accumulatedLogs = [...accumulatedLogs, ...batchRes.results];
+          currentSuccess += (batchRes.successCount || 0);
+          currentAlreadyExists += (batchRes.alreadyExistsCount || 0);
+          currentFailed += (batchRes.failedCount || 0);
+
+          setImportLogs([...accumulatedLogs]);
+          setLiveSuccessCount(currentSuccess);
+          setLiveAlreadyExistsCount(currentAlreadyExists);
+          setLiveFailedCount(currentFailed);
+          setImportedProducts(accumulatedLogs.length);
+        } else {
           currentFailed++;
           const failedBatchItem: WcProductImportItemResult = {
             id: page,
             name: `Lot #${page}`,
             status: 'FAILED',
-            error: batchErr?.message || 'Erreur réseau ou délai dépassé'
+            error: lastError || 'Erreur réseau ou délai dépassé après 3 tentatives'
           };
           accumulatedLogs = [...accumulatedLogs, failedBatchItem];
           setImportLogs([...accumulatedLogs]);
           setLiveFailedCount(currentFailed);
           setImportedProducts(accumulatedLogs.length);
+        }
+
+        // Small pause to avoid WooCommerce rate limiting
+        if (page < totalPages) {
+          await new Promise((r) => setTimeout(r, 150));
         }
       }
 

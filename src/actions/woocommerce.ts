@@ -19,13 +19,20 @@ cloudinary.config({
  */
 async function uploadImageFromUrlToCloudinary(imageUrl: string): Promise<string | null> {
   try {
-    const response = await fetch(imageUrl);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    let response: Response;
+    try {
+      response = await fetch(imageUrl, { signal: controller.signal });
+    } finally {
+      clearTimeout(timeout);
+    }
     if (!response.ok) throw new Error(`Failed to fetch image: ${response.statusText}`);
 
     const arrayBuffer = await response.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    const targetFolder = process.env.CLOUDINARY_FOLDER || 'ffahrrad/woocommerce-import';
+    const targetFolder = process.env.CLOUDINARY_FOLDER || 'werkzeuge-rasenmaher/woocommerce-import';
 
     return new Promise<string>((resolve, reject) => {
       cloudinary.uploader.upload_stream(
@@ -62,7 +69,7 @@ function extractRankMathSEO(
   extraItemContext?: any,
   customStoreName?: string
 ) {
-  const storeName = customStoreName || process.env.NEXT_PUBLIC_STORE_NAME || 'ffahrrad';
+  const storeName = customStoreName || process.env.NEXT_PUBLIC_STORE_NAME || 'WERKZEUGE RASENMAHER';
 
   let rawTitle: string | null = null;
   let rawDesc: string | null = null;
@@ -1025,7 +1032,7 @@ export async function importWooCommerceProductsBatch(
   const apiUrl = `${baseUrl}/wp-json/wc/v3/products`;
 
   try {
-    let queryUrl = `${apiUrl}?per_page=${perPage}&page=${page}`;
+    let queryUrl = `${apiUrl}?per_page=${perPage}&page=${page}&orderby=id&order=asc`;
     if (categoryIds && categoryIds.length > 0) {
       queryUrl += `&category=${categoryIds.join(',')}`;
     }
@@ -1067,9 +1074,6 @@ export async function importWooCommerceProductsBatch(
     }
 
     const batchResult = await processAndSaveWcProducts(products, apiUrl, consumerKey, consumerSecret, categoryIds);
-
-    revalidatePath('/admin/products');
-    revalidatePath('/');
 
     const { updateTag } = await import('next/cache');
     updateTag('products');
@@ -1141,9 +1145,6 @@ export async function importWooCommerceSelectedProducts(
         allResults.push(...batchResult.items);
       }
     }
-
-    revalidatePath('/admin/products');
-    revalidatePath('/');
 
     const { updateTag } = await import('next/cache');
     updateTag('products');

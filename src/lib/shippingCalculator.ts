@@ -27,22 +27,22 @@ export const PARCEL_CATEGORY_META: Record<
   { label: string; icon: string; carrier: string; description: string }
 > = {
   fahrrad: {
-    label: 'Fahrräder & E-Bikes',
-    icon: '🚲',
-    carrier: 'Fahrrad-Spedition (montiert & fahrbereit)',
-    description: 'E-Bikes, Mountainbikes, Gravel-, Trekking-, City- & Kinderräder',
+    label: 'Rasenmäher & Großgeräte',
+    icon: '🚜',
+    carrier: 'Spedition / Stückgut (frei Bordsteinkante)',
+    description: 'Benzin-, Akku- & Elektro-Rasenmäher, Aufsitzmäher, Vertikutierer & Schneefräsen',
   },
   elektroscooter: {
-    label: 'Elektroscooter',
-    icon: '🛴',
-    carrier: 'Paketdienst / Gefahrgut-Versand (UN3481)',
-    description: 'Segway-Ninebot E-Scooter & E-Roller',
+    label: 'Mähroboter & Elektrowerkzeuge',
+    icon: '🛠️',
+    carrier: 'Paketdienst / Akku-Versand (UN3481)',
+    description: 'Mähroboter, Kettensägen, Akku-Bohrschrauber, Winkelschleifer & Gartengeräte',
   },
   zubehoer: {
-    label: 'Zubehör & Teile',
+    label: 'Zubehör & Ersatzteile',
     icon: '📦',
     carrier: 'DHL Paket Standard / Express',
-    description: 'Helme, Schlösser, Pedale, Schutzbleche, Akkus & Zubehör',
+    description: 'Messer, Akkus, Ladegeräte, Begrenzungskabel, Öle & Pflegezubehör',
   },
 };
 

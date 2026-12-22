@@ -71,29 +71,56 @@ export async function GET() {
       zubehoer: [],
     };
 
-    const ZUBEHOER_SLUGS = new Set([
+    const ZUBEHOER_KEYWORDS = [
       'zubehoer',
-      'fahrradzubehoer',
-      'pedale',
-      'schutzbleche',
-      'akkus',
-      'sportuhren',
-      'navigation',
-      'fahrradcomputer',
-      'gps-fahrradcomputer',
-      'transport',
-      'fahrradtraeger',
-      'hecktraeger',
-      'dachtraeger',
-      'kupplungstraeger',
-      'fahrradanhaenger',
-      'kinderanhaenger',
-      'hundeanhaenger',
-      'transportanhaenger',
-    ]);
+      'zubehör',
+      'ersatzteil',
+      'messer',
+      'akku',
+      'ladegeraet',
+      'ladegerät',
+      'kabel',
+      'oel',
+      'öl',
+      'filter',
+      'pflege',
+      'schutz',
+      'helm',
+      'handschuh',
+      'kette',
+      'spule',
+      'faden',
+      'beutel',
+      'fangkorb',
+    ];
+
+    const WERKZEUG_KEYWORDS = [
+      'maehroboter',
+      'mähroboter',
+      'robot',
+      'elektrowerkzeug',
+      'werkzeug',
+      'bohr',
+      'schrauber',
+      'schleifer',
+      'saege',
+      'säge',
+      'kettensaege',
+      'kettensäge',
+      'heckenschere',
+      'trimmer',
+      'freischneider',
+      'laubblaeser',
+      'laubbläser',
+      'hochdruckreiniger',
+      'kompressor',
+      'nagler',
+      'tacker',
+    ];
 
     for (const p of rawProducts) {
       const catSlugs = (p.categories || []).map((c) => (c.slug || '').toLowerCase());
+      const haystack = `${p.title.toLowerCase()} ${catSlugs.join(' ')}`;
       const item = {
         id: p.id,
         title: p.title,
@@ -104,9 +131,9 @@ export async function GET() {
         categoryName: p.categories?.[0]?.name || '',
       };
 
-      if (catSlugs.some((s) => s.includes('scooter') || s.includes('roller'))) {
-        products.elektroscooter.push(item);
-      } else if (catSlugs.some((s) => ZUBEHOER_SLUGS.has(s) || s.includes('zubehoer'))) {
+      if (WERKZEUG_KEYWORDS.some((kw) => haystack.includes(kw))) {
+        if (products.elektroscooter.length < 100) products.elektroscooter.push(item);
+      } else if (ZUBEHOER_KEYWORDS.some((kw) => haystack.includes(kw))) {
         if (products.zubehoer.length < 80) products.zubehoer.push(item);
       } else {
         if (products.fahrrad.length < 120) products.fahrrad.push(item);
