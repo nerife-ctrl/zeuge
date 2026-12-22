@@ -30,6 +30,49 @@ interface CalcApiResponse {
 
 const CATEGORIES: ParcelCategory[] = ['fahrrad', 'elektroscooter', 'zubehoer'];
 
+function CountryFlag({ code, className = 'w-5 h-3.5' }: { code: string; className?: string }) {
+  const c = code.toUpperCase();
+  const base = `${className} rounded-[2px] shrink-0 shadow-xs border border-black/10`;
+  switch (c) {
+    case 'DE':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="3" height="2" fill="#000"/><rect width="3" height="1.333" y="0.667" fill="#D00"/><rect width="3" height="0.667" y="1.333" fill="#FFCE00"/></svg>;
+    case 'AT':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="3" height="2" fill="#ED2939"/><rect width="3" height="0.667" y="0.667" fill="#FFF"/></svg>;
+    case 'CH':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="3" height="2" fill="#D52B1E"/><rect x="1.28" y="0.4" width="0.44" height="1.2" fill="#FFF"/><rect x="0.9" y="0.78" width="1.2" height="0.44" fill="#FFF"/></svg>;
+    case 'BE':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="1" height="2" fill="#000"/><rect width="1" height="2" x="1" fill="#FDDA24"/><rect width="1" height="2" x="2" fill="#EF3340"/></svg>;
+    case 'NL':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="3" height="0.667" fill="#AE1C28"/><rect width="3" height="0.667" y="0.667" fill="#FFF"/><rect width="3" height="0.667" y="1.333" fill="#21468B"/></svg>;
+    case 'IT':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="1" height="2" fill="#009246"/><rect width="1" height="2" x="1" fill="#FFF"/><rect width="1" height="2" x="2" fill="#CE2B37"/></svg>;
+    case 'FR':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="1" height="2" fill="#002395"/><rect width="1" height="2" x="1" fill="#FFF"/><rect width="1" height="2" x="2" fill="#ED2939"/></svg>;
+    case 'ES':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y="0.5" fill="#F1BF00"/></svg>;
+    case 'PT':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="1.2" height="2" fill="#006600"/><rect width="1.8" height="2" x="1.2" fill="#FF0000"/><circle cx="1.2" cy="1" r="0.35" fill="#FFCC00"/></svg>;
+    case 'LU':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="3" height="0.667" fill="#ED2939"/><rect width="3" height="0.667" y="0.667" fill="#FFF"/><rect width="3" height="0.667" y="1.333" fill="#00A1DE"/></svg>;
+    case 'DK':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="3" height="2" fill="#C60C30"/><rect x="0.85" width="0.35" height="2" fill="#FFF"/><rect y="0.82" width="3" height="0.35" fill="#FFF"/></svg>;
+    case 'SE':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="3" height="2" fill="#006AA7"/><rect x="0.85" width="0.35" height="2" fill="#FECC00"/><rect y="0.82" width="3" height="0.35" fill="#FECC00"/></svg>;
+    case 'CZ':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="3" height="1" fill="#FFF"/><rect width="3" height="1" y="1" fill="#D7141A"/><polygon points="0,0 1.4,1 0,2" fill="#11457E"/></svg>;
+    case 'PL':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="3" height="1" fill="#FFF"/><rect width="3" height="1" y="1" fill="#DC143C"/></svg>;
+    case 'HR':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="3" height="0.667" fill="#FF0000"/><rect width="3" height="0.667" y="0.667" fill="#FFF"/><rect width="3" height="0.667" y="1.333" fill="#171796"/></svg>;
+    case 'GR':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="3" height="2" fill="#0D5EAF"/><rect y="0.4" width="3" height="0.25" fill="#FFF"/><rect y="0.9" width="3" height="0.25" fill="#FFF"/><rect y="1.4" width="3" height="0.25" fill="#FFF"/><rect width="1.1" height="1.1" fill="#0D5EAF"/><rect x="0.45" width="0.2" height="1.1" fill="#FFF"/><rect y="0.45" width="1.1" height="0.2" fill="#FFF"/></svg>;
+    case 'RO':
+      return <svg viewBox="0 0 3 2" className={base}><rect width="1" height="2" fill="#002B7F"/><rect width="1" height="2" x="1" fill="#FCD116"/><rect width="1" height="2" x="2" fill="#CE1126"/></svg>;
+    default:
+      return <svg viewBox="0 0 3 2" className={base}><rect width="3" height="2" fill="#003399"/></svg>;
+  }
+}
+
 export default function ShippingCalculatorModal() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
@@ -255,13 +298,9 @@ export default function ShippingCalculatorModal() {
                     2. Zielland
                   </label>
                   <div className="relative flex items-center">
-                    <img
-                      src={`https://flagcdn.com/w40/${activeCountry.code.toLowerCase()}.png`}
-                      alt={activeCountry.name}
-                      width={22}
-                      height={16}
-                      className="w-5 h-3.5 object-cover rounded-[2px] absolute left-3 pointer-events-none shadow-xs"
-                    />
+                    <div className="absolute left-3 pointer-events-none flex items-center">
+                      <CountryFlag code={activeCountry.code} />
+                    </div>
                     <select
                       id="calc-country"
                       value={countryCode}
@@ -390,13 +429,7 @@ export default function ShippingCalculatorModal() {
               <div className="rounded-2xl bg-[#0F1B2A] text-white p-3.5 sm:p-4 space-y-2.5 border border-white/10">
                 <div className="flex items-center justify-between gap-2 text-[11px] text-stone-300 border-b border-white/10 pb-2">
                   <span className="truncate flex items-center gap-1.5">
-                    <img
-                      src={`https://flagcdn.com/w40/${activeCountry.code.toLowerCase()}.png`}
-                      alt={activeCountry.name}
-                      width={20}
-                      height={14}
-                      className="w-5 h-3.5 object-cover rounded-[2px] inline-block shrink-0"
-                    />
+                    <CountryFlag code={activeCountry.code} />
                     <strong className="text-white">{activeCountry.name}</strong> ·{' '}
                     {PARCEL_CATEGORY_META[category].label}
                   </span>

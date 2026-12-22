@@ -333,6 +333,23 @@ export default function Header({
                     )}
                   </div>
 
+                  {/* Order Tracking Icon (Sendungsverfolgung) */}
+                  <Link
+                    href="/order-tracking"
+                    aria-label="Sendungsverfolgung"
+                    title="Sendungsverfolgung"
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-white/10 text-stone-300 hover:text-[#F4A51C] flex items-center justify-center transition cursor-pointer"
+                  >
+                    <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"
+                      />
+                    </svg>
+                  </Link>
+
                   {/* Search Icon (Magnifying Glass - Triggers SearchModal) */}
                   <button
                     type="button"

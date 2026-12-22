@@ -436,13 +436,14 @@ function ProductCard({
 
         {/* Category Label */}
         <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-1">
-          {prod.categoryName || 'FAHRRAD FRANKE'}
+          {prod.categoryName || 'WERKZEUGE RASENMAHER'}
         </span>
 
-        {/* Title */}
+        {/* Title (strictly 2 lines with ellipsis) */}
         <Link
           href={`/produto/${prod.slug}`}
-          className="font-bold text-stone-900 group-hover:text-[#F28611] transition-colors text-sm sm:text-[15px] line-clamp-2 leading-snug cursor-pointer block"
+          title={prod.title}
+          className="font-bold text-stone-900 group-hover:text-[#F4A51C] transition-colors text-sm sm:text-[15px] line-clamp-2 overflow-hidden text-ellipsis leading-snug min-h-[2.6rem] cursor-pointer"
         >
           {prod.title}
         </Link>

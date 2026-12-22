@@ -83,6 +83,7 @@ export default function Footer({
     { label: 'Warenkorb', url: '/cart' },
     { label: 'Checkout', url: '/checkout' },
     { label: 'Mein Konto', url: '/account' },
+    { label: 'Sendungsverfolgung', url: '/order-tracking' },
     { label: 'Garantie', url: '/garantie' },
     { label: 'HGF', url: '/hgf' },
     { label: 'Kontaktieren Sie uns', url: `/${contactSlug}` },
