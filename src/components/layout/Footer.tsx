@@ -22,8 +22,8 @@ type FooterProps = {
   footerSocialTwitter?: string;
   footerSocialInstagram?: string;
   footerSocialLinkedin?: string;
-  footerColumns?: Array<{ title: string, links: Array<{ label: string, url: string }> }>;
-  categories?: Array<{ id: string, name: string, slug: string | null }>;
+  footerColumns?: Array<{ title: string; links: Array<{ label: string; url: string }> }>;
+  categories?: Array<{ id: string; name: string; slug: string | null }>;
   footerLogoImage?: string;
   footerDescription?: string;
   footerShowAddress?: boolean;
@@ -38,241 +38,237 @@ type FooterProps = {
   contactSlug?: string;
 };
 
-export default function Footer({ 
-  supportPhone = '',
-  supportEmail = 'soulmatetenerife@gmail.com',
+const LEGAL_LINKS = [
+  { label: 'AGB', url: '/agb' },
+  { label: 'Über uns', url: '/ueber-uns' },
+  { label: 'Impressum', url: '/impressum' },
+  { label: 'Streitbeilegung', url: '/streitbeilegung' },
+  { label: 'Widerrufsbelehrung', url: '/widerrufsbelehrung' },
+  { label: 'Zahlungsarten', url: '/zahlungsarten' },
+  { label: 'Rückgabe und Rückerstattung', url: '/rueckgabe-und-rueckerstattung' },
+  { label: 'Versandpolitik', url: '/versandpolitik' },
+  { label: 'Datenschutzerklärung', url: '/datenschutzerklaerung' },
+  { label: 'Cookies Richtlinie', url: '/cookies-richtlinie' },
+];
+
+const CATEGORY_LINKS = [
+  { label: 'Stromerzeuger', url: '/shop?category=stromerzeuger' },
+  { label: 'Rasentraktoren', url: '/shop?category=rasentraktoren' },
+  { label: 'Rasenmäher', url: '/shop?category=rasenmaeher' },
+  { label: 'Benzin Mulchmäher', url: '/shop?category=benzin-mulchmaeher' },
+  { label: 'Mähroboter', url: '/shop?category=maehroboter' },
+  { label: 'Kettensäge & Rasentrimmer', url: '/shop?category=kettensaege-rasentrimmer' },
+  { label: 'Zubehör', url: '/shop?category=zubehoer' },
+  { label: 'Zubehör für Gartengeräte', url: '/shop?category=zubehoer-fuer-gartengeraete' },
+  { label: 'Poolroboter', url: '/shop?category=poolroboter' },
+  { label: 'Hochlader', url: '/shop?category=hochlader' },
+];
+
+export default function Footer({
+  supportEmail = 'info@werkzeugerasenmaher.de',
   footerBgColor = '#0B131E',
   footerTextColor = '#ffffff',
   footerHeadingColor = '#ffffff',
-  footerAddress1 = '',
-  footerNewsletterTitle = 'WERKZEUGE RASENMAHER Newsletter',
-  footerNewsletterText = 'Erhalten Sie exklusive Angebote, Neuheiten rund um Rasenmäher & Werkzeuge sowie Experten-Tipps direkt in Ihr Postfach.',
-  footerNewsletterPlaceholder = 'Ihre E-Mail-Adresse...',
-  footerCopyright = `© ${new Date().getFullYear()} WERKZEUGE RASENMAHER. Alle Rechte vorbehalten.`,
-  footerColumns = [],
-  categories = [],
   footerLogoImage = '/logo-werkzeuge-rasenmaher.png',
-  footerDescription = 'WERKZEUGE RASENMAHER ist Ihr Fachhändler für hochwertige Rasenmäher, Mähroboter, Gartengeräte und Profi-Werkzeuge.',
-  footerShowAddress = true,
-  footerShowEmail = true,
-  footerShowPhone = true,
-  contactSlug = 'contact'
+  contactSlug = 'contact',
 }: FooterProps) {
-  // Mobile accordion state for collapsible footer sections on small screens
   const [openSection, setOpenSection] = useState<string | null>(null);
 
   const toggleSection = (id: string) => {
-    setOpenSection(prev => prev === id ? null : id);
+    setOpenSection((prev) => (prev === id ? null : id));
   };
 
+  const customerLinks = [
+    { label: 'Shop', url: '/shop' },
+    { label: 'Warenkorb', url: '/cart' },
+    { label: 'Checkout', url: '/checkout' },
+    { label: 'Mein Konto', url: '/account' },
+    { label: 'Garantie', url: '/garantie' },
+    { label: 'HGF', url: '/hgf' },
+    { label: 'Kontaktieren Sie uns', url: `/${contactSlug}` },
+  ];
+
+  const displayEmail =
+    supportEmail && !supportEmail.includes('lenhaecarvao') && !supportEmail.includes('example.com')
+      ? supportEmail
+      : 'info@werkzeugerasenmaher.de';
+
   return (
-    <footer 
-      className="font-sans pt-12 sm:pt-16 pb-28 lg:pb-12 relative border-t border-slate-800" 
+    <footer
+      className="font-sans pt-12 sm:pt-16 pb-28 lg:pb-10 relative border-t border-slate-800"
       style={{ backgroundColor: footerBgColor, color: footerTextColor }}
     >
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 w-full">
-        
-        {/* Top Grid Section */}
+        {/* Top 5-Column Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10 mb-12">
-          
-          {/* Column 1: Store Brand & Contacts */}
+          {/* Column 1: Logo, About, Address & Email */}
           <div className="lg:col-span-1 space-y-4">
             <div className="flex items-center">
-              {footerLogoImage && footerLogoImage !== '/logo.png' && footerLogoImage !== '/logo.jpg' ? (
-                <Image src={footerLogoImage} alt="WERKZEUGE RASENMAHER" width={200} height={48} className="max-h-12 w-auto object-contain" />
-              ) : (
-                <Image
-                  src="/logo-werkzeuge-rasenmaher.png"
-                  alt="WERKZEUGE RASENMAHER"
-                  width={200}
-                  height={48}
-                  className="max-h-12 w-auto object-contain"
-                />
-              )}
+              <Image
+                src={
+                  footerLogoImage && footerLogoImage !== '/logo.png' && footerLogoImage !== '/logo.jpg'
+                    ? footerLogoImage
+                    : '/logo-werkzeuge-rasenmaher.png'
+                }
+                alt="WERKZEUGE RASENMAHER"
+                width={220}
+                height={54}
+                className="max-h-12 w-auto object-contain"
+              />
             </div>
-            
-            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">
-              {footerDescription}
+
+            <p className="text-xs sm:text-sm text-stone-200 leading-relaxed">
+              Hochwertige Produkte: Wir wählen unsere Lieferanten sorgfältig aus, um Ihnen zuverlässige und langlebige Geräte zu garantieren.
             </p>
-            
-            <div className="space-y-2.5 text-xs sm:text-sm text-stone-300 pt-2 border-t border-slate-800">
-              {footerShowAddress && footerAddress1 && (
-                <div className="flex items-start">
-                  <svg className="w-4 h-4 mr-2.5 mt-0.5 text-[#F28611] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.243-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                  <p>{footerAddress1}</p>
-                </div>
-              )}
-              {footerShowEmail && supportEmail && (
-                <div className="flex items-start">
-                  <svg className="w-4 h-4 mr-2.5 mt-0.5 text-[#F28611] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                  <a href={`mailto:${supportEmail}`} className="hover:text-[#F28611] transition truncate">{supportEmail}</a>
-                </div>
-              )}
-              {footerShowPhone && supportPhone && (
-                <div className="flex items-start">
-                  <svg className="w-4 h-4 mr-2.5 mt-0.5 text-[#F28611] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
-                  <a href={`tel:${supportPhone.replace(/\s+/g, '')}`} className="hover:text-[#F28611] transition">{supportPhone}</a>
-                </div>
-              )}
+
+            <p className="text-xs sm:text-sm text-stone-200 leading-relaxed">
+              Kundendienst: Unser Team steht Ihnen jederzeit zur Verfügung, um Ihre Fragen zu beantworten und Sie bei der Auswahl des richtigen Produkts zu unterstützen.
+            </p>
+
+            <div className="space-y-1 text-xs sm:text-sm text-stone-200 pt-2">
+              <p>Grazer Str. 29</p>
+              <p>40789 Monheim</p>
+              <p className="font-bold text-white">Deutschland</p>
+              <p className="pt-2">
+                <span className="font-bold text-white">Email: </span>
+                <a
+                  href={`mailto:${displayEmail}`}
+                  className="underline hover:text-[#F4A51C] transition"
+                >
+                  {displayEmail}
+                </a>
+              </p>
             </div>
           </div>
 
-          {/* Dynamic Footer Columns from Admin if present */}
-          {footerColumns && footerColumns.length > 0 ? (
-            footerColumns.map((col, idx) => (
-              <div key={idx} className="lg:col-span-1 border-t border-slate-800 pt-4 md:border-none md:pt-0">
-                <button 
-                  type="button" 
-                  onClick={() => toggleSection(`col-${idx}`)} 
-                  className="w-full flex md:hidden items-center justify-between font-bold text-sm sm:text-base mb-2 cursor-pointer"
-                  style={{ color: footerHeadingColor }}
-                >
-                  <span>{col.title}</span>
-                  <svg className={`w-4 h-4 transition-transform ${openSection === `col-${idx}` ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-                <h3 className="hidden md:block font-bold text-base mb-5" style={{ color: footerHeadingColor }}>{col.title}</h3>
-                <ul className={`space-y-3 text-xs sm:text-sm text-stone-300 ${openSection === `col-${idx}` ? 'block pb-3' : 'hidden md:block'}`}>
-                  {col.links.map((link, linkIdx) => (
-                    <li key={linkIdx}>
-                      <Link href={link.url} className="hover:text-[#F28611] transition">
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))
-          ) : (
-            <>
-              {/* Column 2: Informações Legais & Entregas */}
-              <div className="lg:col-span-1 border-t border-slate-800 pt-4 md:border-none md:pt-0">
-                <button 
-                  type="button" 
-                  onClick={() => toggleSection('legal')} 
-                  className="w-full flex md:hidden items-center justify-between font-bold text-sm sm:text-base mb-2 cursor-pointer"
-                  style={{ color: footerHeadingColor }}
-                >
-                  <span>Informações &amp; Apoio</span>
-                  <svg className={`w-4 h-4 transition-transform ${openSection === 'legal' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-                <h3 className="hidden md:block font-bold text-base mb-5" style={{ color: footerHeadingColor }}>Informações &amp; Apoio</h3>
-                <ul className={`space-y-3 text-xs sm:text-sm text-stone-300 ${openSection === 'legal' ? 'block pb-3' : 'hidden md:block'}`}>
-                  <li><Link href="/order-tracking" className="hover:text-[#F28611] transition">Rastrear Encomenda</Link></li>
-                  <li><Link href="/devolucoes" className="hover:text-[#F28611] transition">Política de Devolução</Link></li>
-                  <li><Link href="/envios-e-entregas" className="hover:text-[#F28611] transition">Expedição com Plataforma</Link></li>
-                  <li><Link href="/termos-e-condicoes" className="hover:text-[#F28611] transition">Termos e Condições</Link></li>
-                  <li><Link href="/privacidade" className="hover:text-[#F28611] transition">Política de Privacidade</Link></li>
-                  <li><Link href={`/${contactSlug}`} className="hover:text-[#F28611] transition">Contacte-nos</Link></li>
-                </ul>
-              </div>
+          {/* Column 2: Rechtliche Links */}
+          <div className="lg:col-span-1 border-t border-slate-800 pt-4 md:border-none md:pt-0">
+            <button
+              type="button"
+              onClick={() => toggleSection('legal')}
+              className="w-full flex md:hidden items-center justify-between font-bold text-sm sm:text-base mb-2 cursor-pointer"
+              style={{ color: footerHeadingColor }}
+            >
+              <span>Rechtliche Links</span>
+              <svg
+                className={`w-4 h-4 transition-transform ${openSection === 'legal' ? 'rotate-180' : ''}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <h3 className="hidden md:block font-bold text-base mb-5" style={{ color: footerHeadingColor }}>
+              Rechtliche Links
+            </h3>
+            <ul className={`space-y-2.5 text-xs sm:text-sm text-stone-200 ${openSection === 'legal' ? 'block pb-3' : 'hidden md:block'}`}>
+              {LEGAL_LINKS.map((link) => (
+                <li key={link.url}>
+                  <Link href={link.url} className="hover:text-[#F4A51C] transition">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-              {/* Column 3: A Minha Conta */}
-              <div className="lg:col-span-1 border-t border-slate-800 pt-4 md:border-none md:pt-0">
-                <button 
-                  type="button" 
-                  onClick={() => toggleSection('account')} 
-                  className="w-full flex md:hidden items-center justify-between font-bold text-sm sm:text-base mb-2 cursor-pointer"
-                  style={{ color: footerHeadingColor }}
-                >
-                  <span>A Minha Conta</span>
-                  <svg className={`w-4 h-4 transition-transform ${openSection === 'account' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-                <h3 className="hidden md:block font-bold text-base mb-5" style={{ color: footerHeadingColor }}>A Minha Conta</h3>
-                <ul className={`space-y-3 text-xs sm:text-sm text-stone-300 ${openSection === 'account' ? 'block pb-3' : 'hidden md:block'}`}>
-                  <li><Link href="/account" className="hover:text-[#F28611] transition">Painel do Cliente</Link></li>
-                  <li><Link href="/cart" className="hover:text-[#F28611] transition">Ver Carrinho de Compras</Link></li>
-                  <li><Link href="/account/orders" className="hover:text-[#F28611] transition">Histórico de Encomendas</Link></li>
-                  <li><Link href="/checkout" className="hover:text-[#F28611] transition">Finalizar Compra</Link></li>
-                  <li><Link href="/#simulador-envio" className="hover:text-[#F28611] transition">Simulador de Envio</Link></li>
-                </ul>
-              </div>
+          {/* Column 3: Kunde */}
+          <div className="lg:col-span-1 border-t border-slate-800 pt-4 md:border-none md:pt-0">
+            <button
+              type="button"
+              onClick={() => toggleSection('customer')}
+              className="w-full flex md:hidden items-center justify-between font-bold text-sm sm:text-base mb-2 cursor-pointer"
+              style={{ color: footerHeadingColor }}
+            >
+              <span>Kunde</span>
+              <svg
+                className={`w-4 h-4 transition-transform ${openSection === 'customer' ? 'rotate-180' : ''}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <h3 className="hidden md:block font-bold text-base mb-5" style={{ color: footerHeadingColor }}>
+              Kunde
+            </h3>
+            <ul className={`space-y-2.5 text-xs sm:text-sm text-stone-200 ${openSection === 'customer' ? 'block pb-3' : 'hidden md:block'}`}>
+              {customerLinks.map((link) => (
+                <li key={link.url}>
+                  <Link href={link.url} className="hover:text-[#F4A51C] transition">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-              {/* Column 4: Categorias */}
-              <div className="lg:col-span-1 border-t border-slate-800 pt-4 md:border-none md:pt-0">
-                <button 
-                  type="button" 
-                  onClick={() => toggleSection('categories')} 
-                  className="w-full flex md:hidden items-center justify-between font-bold text-sm sm:text-base mb-2 cursor-pointer"
-                  style={{ color: footerHeadingColor }}
-                >
-                  <span>Categorias</span>
-                  <svg className={`w-4 h-4 transition-transform ${openSection === 'categories' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-                <h3 className="hidden md:block font-bold text-base mb-5" style={{ color: footerHeadingColor }}>Categorias</h3>
-                <ul className={`space-y-3 text-xs sm:text-sm text-stone-300 ${openSection === 'categories' ? 'block pb-3' : 'hidden md:block'}`}>
-                  {categories && categories.length > 0 ? (
-                    categories.slice(0, 7).map((cat) => (
-                      <li key={cat.id}>
-                        <Link href={`/product-category/${cat.slug || cat.id}`} className="hover:text-[#F28611] transition">
-                          {cat.name}
-                        </Link>
-                      </li>
-                    ))
-                  ) : (
-                    <>
-                      <li><Link href="/combustiveis/lenha-e-pellets" className="hover:text-[#F28611] transition">Pellets &amp; Lenha</Link></li>
-                      <li><Link href="/climatizacao-e-aquecimento/aquecimento" className="hover:text-[#F28611] transition">Salamandras</Link></li>
-                      <li><Link href="/climatizacao-e-aquecimento/aquecimento/recuperadores-de-calor" className="hover:text-[#F28611] transition">Recuperadores de Calor</Link></li>
-                      <li><Link href="/climatizacao-e-aquecimento/aquecimento/fogoes-a-lenha" className="hover:text-[#F28611] transition">Fogões a Lenha</Link></li>
-                      <li><Link href="/climatizacao-e-aquecimento/climatizacao" className="hover:text-[#F28611] transition">Climatização</Link></li>
-                      <li><Link href="/termoacumulador" className="hover:text-[#F28611] transition">Termoacumuladores</Link></li>
-                    </>
-                  )}
-                </ul>
-              </div>
-            </>
-          )}
+          {/* Column 4: Kategorien */}
+          <div className="lg:col-span-1 border-t border-slate-800 pt-4 md:border-none md:pt-0">
+            <button
+              type="button"
+              onClick={() => toggleSection('categories')}
+              className="w-full flex md:hidden items-center justify-between font-bold text-sm sm:text-base mb-2 cursor-pointer"
+              style={{ color: footerHeadingColor }}
+            >
+              <span>Kategorien</span>
+              <svg
+                className={`w-4 h-4 transition-transform ${openSection === 'categories' ? 'rotate-180' : ''}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <h3 className="hidden md:block font-bold text-base mb-5" style={{ color: footerHeadingColor }}>
+              Kategorien
+            </h3>
+            <ul className={`space-y-2.5 text-xs sm:text-sm text-stone-200 ${openSection === 'categories' ? 'block pb-3' : 'hidden md:block'}`}>
+              {CATEGORY_LINKS.map((link) => (
+                <li key={link.url}>
+                  <Link href={link.url} className="hover:text-[#F4A51C] transition">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-          {/* Column 5: Newsletter */}
+          {/* Column 5: NEWSLETTER & Opening Hours */}
           <div className="lg:col-span-1 border-t border-slate-800 pt-6 md:border-none md:pt-0">
-            <h3 className="font-bold text-sm sm:text-base mb-3 sm:mb-5" style={{ color: footerHeadingColor }}>{footerNewsletterTitle}</h3>
-            <p className="text-xs sm:text-sm mb-4 leading-relaxed text-stone-300">
-              {footerNewsletterText}
+            <h3 className="font-bold text-sm sm:text-base mb-4 uppercase tracking-wide" style={{ color: footerHeadingColor }}>
+              NEWSLETTER
+            </h3>
+            <p className="text-xs sm:text-sm mb-4 leading-relaxed text-stone-200">
+              Schließen Sie sich über 280.000 Kunden an und erhalten Sie 20 € Rabatt auf Ihren ersten Einkauf, wenn Sie unseren Newsletter abonnieren!
             </p>
-            <NewsletterFooterForm placeholder={footerNewsletterPlaceholder} />
-          </div>
+            <NewsletterFooterForm placeholder="Deine E-Mail-Adresse" />
 
+            <div className="mt-5 space-y-1 text-xs sm:text-sm text-stone-200">
+              <p>Montag bis Freitag: 9 Uhr - 23 Uhr</p>
+              <p>Samstag: 10 Uhr - 22 Uhr</p>
+              <p>Sonntag: 10 Uhr - 22 Uhr</p>
+            </div>
+          </div>
         </div>
 
-        {/* Bottom Bar: Copyright & Verified Portuguese Payment Badges */}
+        {/* Bottom Bar: Copyright, Legal Quick Links & Payment Badges */}
         <div className="border-t border-slate-800/80 pt-6 mt-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="text-xs sm:text-sm text-stone-400 text-center md:text-left">
-            {footerCopyright}
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1 text-xs sm:text-sm text-stone-400">
+            <span>© {new Date().getFullYear()} Werkzeuge Rasenmäher. Alle Rechte vorbehalten.</span>
+            <span className="text-stone-600">|</span>
+            <Link href="/agb" className="hover:text-[#F4A51C] transition">AGB</Link>
+            <span className="text-stone-600">|</span>
+            <Link href="/datenschutzerklaerung" className="hover:text-[#F4A51C] transition">Datenschutzerklärung</Link>
+            <span className="text-stone-600">|</span>
+            <Link href="/sitemap.xml" className="hover:text-[#F4A51C] transition">Sitemap</Link>
           </div>
 
-          {/* Official Portuguese & International Payment Methods */}
+          {/* Payment Methods */}
           <div className="flex flex-wrap items-center justify-center gap-2">
-            {/* MB WAY */}
-            <div className="bg-white px-2.5 py-1 rounded-md text-stone-900 font-extrabold text-[11px] flex items-center gap-1 shadow-sm border border-stone-300">
-              <span className="text-[#005CA9] font-black">MB</span>
-              <span className="text-[#DE1A5B] font-black">WAY</span>
-            </div>
-
-            {/* Multibanco */}
-            <div className="bg-white px-2.5 py-1 rounded-md text-[#005CA9] font-black text-[11px] shadow-sm border border-stone-300 tracking-wider">
-              MULTIBANCO
-            </div>
-
-            {/* Visa */}
-            <div className="bg-white px-2.5 py-1 rounded-md text-[#1A1F71] font-black text-[11px] shadow-sm border border-stone-300 tracking-wider">
-              VISA
-            </div>
-
-            {/* Mastercard */}
-            <div className="bg-white px-2.5 py-1 rounded-md flex items-center gap-1 shadow-sm border border-stone-300">
-              <span className="w-3.5 h-3.5 rounded-full bg-[#EB001B] inline-block -mr-2"></span>
-              <span className="w-3.5 h-3.5 rounded-full bg-[#F79E1B]/90 inline-block"></span>
-              <span className="text-[10px] font-bold text-stone-800 ml-1">mastercard</span>
-            </div>
-
             {/* Apple Pay */}
             <div className="bg-white px-2.5 py-1 rounded-md text-black font-semibold text-[11px] flex items-center gap-1 shadow-sm border border-stone-300">
               <svg className="w-3.5 h-3.5" viewBox="0 0 170 170" fill="currentColor">
@@ -285,9 +281,31 @@ export default function Footer({
             <div className="bg-white px-2.5 py-1 rounded-md text-stone-800 font-bold text-[11px] shadow-sm border border-stone-300">
               G Pay
             </div>
+
+            {/* Mastercard */}
+            <div className="bg-white px-2.5 py-1 rounded-md flex items-center gap-1 shadow-sm border border-stone-300">
+              <span className="w-3.5 h-3.5 rounded-full bg-[#EB001B] inline-block -mr-2"></span>
+              <span className="w-3.5 h-3.5 rounded-full bg-[#F79E1B]/90 inline-block"></span>
+              <span className="text-[10px] font-bold text-stone-800 ml-1">mastercard</span>
+            </div>
+
+            {/* PayPal */}
+            <div className="bg-white px-2.5 py-1 rounded-md font-black text-[11px] shadow-sm border border-stone-300">
+              <span className="text-[#003087]">Pay</span>
+              <span className="text-[#009CDE]">Pal</span>
+            </div>
+
+            {/* Visa */}
+            <div className="bg-white px-2.5 py-1 rounded-md text-[#1A1F71] font-black text-[11px] shadow-sm border border-stone-300 tracking-wider">
+              VISA
+            </div>
+
+            {/* Amex */}
+            <div className="bg-[#006FCF] px-2.5 py-1 rounded-md text-white font-black text-[11px] shadow-sm tracking-wider">
+              AMEX
+            </div>
           </div>
         </div>
-
       </div>
     </footer>
   );
