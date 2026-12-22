@@ -173,7 +173,7 @@ export default async function CatchAllPage({
                   {page.title}
                 </h1>
                 <p className="text-stone-300 text-xs sm:text-sm leading-relaxed">
-                  {storeName} • Ihr Fachhändler für Fahrräder & E-Bikes • Sicher bestellen, montiert & fahrbereit geliefert.
+                  {storeName} • Ihr Fachhändler für Rasenmäher, Stromerzeuger &amp; Werkzeuge • Sicher bestellen &amp; schnell geliefert.
                 </p>
               </div>
             </div>
@@ -203,15 +203,15 @@ export default async function CatchAllPage({
               </div>
             )}
 
-            {/* Main Content Container */}
+            {/* Main Content Container (WPBakery / VC shortcodes stripped cleanly) */}
             <div className="bg-white rounded-3xl border border-stone-200/90 shadow-sm p-6 sm:p-10 mb-10">
               <SafeHTML
-                html={page.desktopContent || ''}
-                className="hidden md:block w-full prose max-w-none text-stone-700 prose-headings:text-stone-900 prose-headings:font-bold prose-strong:text-stone-900 prose-a:text-[#F28611] hover:prose-a:underline"
+                html={(page.desktopContent || '').replace(/\[\/?(?:vc_|wpb_|woodmart_|et_pb_)[^\]]*\]/gi, '')}
+                className="hidden md:block w-full prose max-w-none text-stone-700 prose-headings:text-stone-900 prose-headings:font-bold prose-strong:text-stone-900 prose-a:text-[#F4A51C] hover:prose-a:underline"
               />
               <SafeHTML
-                html={page.mobileContent || (page.desktopContent || '')}
-                className="block md:hidden w-full prose max-w-none text-stone-700 prose-headings:text-stone-900 prose-headings:font-bold prose-strong:text-stone-900 prose-a:text-[#F28611] hover:prose-a:underline"
+                html={(page.mobileContent || page.desktopContent || '').replace(/\[\/?(?:vc_|wpb_|woodmart_|et_pb_)[^\]]*\]/gi, '')}
+                className="block md:hidden w-full prose max-w-none text-stone-700 prose-headings:text-stone-900 prose-headings:font-bold prose-strong:text-stone-900 prose-a:text-[#F4A51C] hover:prose-a:underline"
               />
             </div>
 

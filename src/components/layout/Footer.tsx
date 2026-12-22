@@ -65,7 +65,7 @@ const CATEGORY_LINKS = [
 ];
 
 export default function Footer({
-  supportEmail = 'info@werkzeugerasenmaher.de',
+  supportEmail = 'info@rasenmaherwerkzeuge.de',
   footerBgColor = '#0B131E',
   footerTextColor = '#ffffff',
   footerHeadingColor = '#ffffff',
@@ -91,7 +91,7 @@ export default function Footer({
   const displayEmail =
     supportEmail && !supportEmail.includes('lenhaecarvao') && !supportEmail.includes('example.com')
       ? supportEmail
-      : 'info@werkzeugerasenmaher.de';
+      : 'info@rasenmaherwerkzeuge.de';
 
   return (
     <footer
@@ -126,8 +126,8 @@ export default function Footer({
             </p>
 
             <div className="space-y-1 text-xs sm:text-sm text-stone-200 pt-2">
-              <p>Grazer Str. 29</p>
-              <p>40789 Monheim</p>
+              <p>Melchior-Huber-Str. 25</p>
+              <p>85652 Pliening</p>
               <p className="font-bold text-white">Deutschland</p>
               <p className="pt-2">
                 <span className="font-bold text-white">Email: </span>

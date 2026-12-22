@@ -192,8 +192,8 @@ export default function ShippingCalculatorModal() {
                   🚚
                 </span>
                 <div className="min-w-0">
-                  <span className="block text-[10px] font-bold uppercase tracking-widest text-[#F59E0B] leading-none">
-                    Fahrrad Franke Logistik
+                  <span className="block text-[10px] font-bold uppercase tracking-widest text-[#F4A51C] leading-none">
+                    WERKZEUGE RASENMAHER Logistik
                   </span>
                   <h2 id="shipping-calc-title" className="text-base sm:text-lg font-black tracking-tight leading-tight mt-0.5 truncate">
                     Versandkosten-Rechner
@@ -254,18 +254,27 @@ export default function ShippingCalculatorModal() {
                   >
                     2. Zielland
                   </label>
-                  <select
-                    id="calc-country"
-                    value={countryCode}
-                    onChange={(e) => setCountryCode(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-semibold text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#F28611] focus:border-[#F28611] cursor-pointer"
-                  >
-                    {countries.map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.flag} {c.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative flex items-center">
+                    <img
+                      src={`https://flagcdn.com/w40/${activeCountry.code.toLowerCase()}.png`}
+                      alt={activeCountry.name}
+                      width={22}
+                      height={16}
+                      className="w-5 h-3.5 object-cover rounded-[2px] absolute left-3 pointer-events-none shadow-xs"
+                    />
+                    <select
+                      id="calc-country"
+                      value={countryCode}
+                      onChange={(e) => setCountryCode(e.target.value)}
+                      className="w-full pl-10 pr-3 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-semibold text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#F4A51C] focus:border-[#F4A51C] cursor-pointer"
+                    >
+                      {countries.map((c) => (
+                        <option key={c.code} value={c.code}>
+                          {c.name} ({c.code})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
                 {/* Order Value / Quantity */}
@@ -380,8 +389,15 @@ export default function ShippingCalculatorModal() {
               {/* Compact Live Calculation Result */}
               <div className="rounded-2xl bg-[#0F1B2A] text-white p-3.5 sm:p-4 space-y-2.5 border border-white/10">
                 <div className="flex items-center justify-between gap-2 text-[11px] text-stone-300 border-b border-white/10 pb-2">
-                  <span className="truncate">
-                    {activeCountry.flag} <strong className="text-white">{activeCountry.name}</strong> ·{' '}
+                  <span className="truncate flex items-center gap-1.5">
+                    <img
+                      src={`https://flagcdn.com/w40/${activeCountry.code.toLowerCase()}.png`}
+                      alt={activeCountry.name}
+                      width={20}
+                      height={14}
+                      className="w-5 h-3.5 object-cover rounded-[2px] inline-block shrink-0"
+                    />
+                    <strong className="text-white">{activeCountry.name}</strong> ·{' '}
                     {PARCEL_CATEGORY_META[category].label}
                   </span>
                   <span className="text-[#F59E0B] font-semibold shrink-0">{result.carrier}</span>

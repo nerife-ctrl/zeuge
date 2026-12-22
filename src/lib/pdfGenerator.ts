@@ -57,8 +57,8 @@ export async function generateInvoicePDF(order: any): Promise<Buffer> {
   let logoBuffer: Buffer | null = null;
   let storeName = 'WERKZEUGE RASENMAHER';
   const companyName = 'WERKZEUGE RASENMAHER';
-  let companyAddress = 'Grazer Str. 29, 40789 Monheim, Deutschland';
-  let companyEmail = 'info@werkzeugerasenmaher.de';
+  let companyAddress = 'Melchior-Huber-Str. 25, 85652 Pliening, Deutschland';
+  let companyEmail = 'info@rasenmaherwerkzeuge.de';
 
   try {
     const settingsDb = await prisma.setting.findMany({

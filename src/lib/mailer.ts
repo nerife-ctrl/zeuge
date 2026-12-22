@@ -54,9 +54,9 @@ async function getTransporter() {
   const rawStore = settings.STORE_NAME || settings.NEXT_PUBLIC_STORE_NAME || process.env.NEXT_PUBLIC_STORE_NAME;
   const storeName = rawStore && !/lenha|silva dias|fahrrad/i.test(rawStore) ? rawStore : 'WERKZEUGE RASENMAHER';
   const rawEmail = settings.CONTACT_EMAIL_DISPLAY || settings.FOOTER_SUPPORT_EMAIL;
-  const storeEmail = rawEmail && !/lenha|example\.com/i.test(rawEmail) ? rawEmail : 'info@werkzeugerasenmaher.de';
+  const storeEmail = rawEmail && !/lenha|example\.com/i.test(rawEmail) ? rawEmail : 'info@rasenmaherwerkzeuge.de';
   const rawAddress = settings.CONTACT_ADDRESS || settings.FOOTER_ADDRESS_1;
-  const storeAddress = rawAddress && !/cascais|portugal/i.test(rawAddress) ? rawAddress : 'Grazer Str. 29, 40789 Monheim, Deutschland';
+  const storeAddress = rawAddress && !/cascais|portugal/i.test(rawAddress) ? rawAddress : 'Melchior-Huber-Str. 25, 85652 Pliening, Deutschland';
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://rasenmaherwerkzeuge.de').replace(/\/+$/, '');
   const logo = `${siteUrl}/logo-werkzeuge-rasenmaher.png`;
 
