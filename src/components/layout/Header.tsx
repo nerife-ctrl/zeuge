@@ -207,7 +207,7 @@ export default function Header({
                             <span className="text-[10px] text-stone-400">Shop →</span>
                           </Link>
                           <Link
-                            href="/shop?category=rasenmaeher"
+                            href="/product-category/rasenmaeher"
                             onClick={() => setIsCategoryDropdownOpen(false)}
                             className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
                           >
@@ -217,35 +217,35 @@ export default function Header({
                             </span>
                           </Link>
                           <Link
-                            href="/shop?category=maehroboter"
+                            href="/product-category/maehroboter"
                             onClick={() => setIsCategoryDropdownOpen(false)}
                             className="flex items-center px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
                           >
                             <span>Mähroboter</span>
                           </Link>
                           <Link
-                            href="/shop?category=elektrowerkzeuge"
+                            href="/product-category/stromerzeuger"
                             onClick={() => setIsCategoryDropdownOpen(false)}
                             className="flex items-center px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
                           >
-                            <span>Elektrowerkzeuge</span>
+                            <span>Stromerzeuger</span>
                           </Link>
                           <Link
-                            href="/shop?category=kettensaegen"
+                            href="/product-category/rasentraktoren"
                             onClick={() => setIsCategoryDropdownOpen(false)}
                             className="flex items-center px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
                           >
-                            <span>Kettensägen &amp; Heckenscheren</span>
+                            <span>Rasentraktoren</span>
                           </Link>
                           <Link
-                            href="/shop?category=akku-gartengeraete"
+                            href="/product-category/kettensaege-rasentrimmer"
                             onClick={() => setIsCategoryDropdownOpen(false)}
                             className="flex items-center px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
                           >
-                            <span>Akku-Gartengeräte</span>
+                            <span>Kettensäge &amp; Rasentrimmer</span>
                           </Link>
                           <Link
-                            href="/shop?category=zubehoer"
+                            href="/product-category/zubehoer"
                             onClick={() => setIsCategoryDropdownOpen(false)}
                             className="flex items-center px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
                           >

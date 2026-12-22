@@ -8,7 +8,7 @@ interface CategoryExplorerProps {
 const defaultCategories = [
   {
     name: 'Rasenmäher',
-    href: '/shop?category=rasenmaeher',
+    href: '/product-category/rasenmaeher',
     desc: 'Benzin, Elektro & Akku',
     icon: (
       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -18,7 +18,7 @@ const defaultCategories = [
   },
   {
     name: 'Mähroboter',
-    href: '/shop?category=maehroboter',
+    href: '/product-category/maehroboter',
     desc: 'Vollautomatisch & Smart',
     icon: (
       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -27,9 +27,9 @@ const defaultCategories = [
     ),
   },
   {
-    name: 'Elektrowerkzeuge',
-    href: '/shop?category=elektrowerkzeuge',
-    desc: 'Bohren, Sägen & Schleifen',
+    name: 'Stromerzeuger',
+    href: '/product-category/stromerzeuger',
+    desc: 'Inverter, Diesel & Notstrom',
     icon: (
       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -37,9 +37,19 @@ const defaultCategories = [
     ),
   },
   {
-    name: 'Kettensägen & Forst',
-    href: '/shop?category=kettensaegen',
-    desc: 'Sägen & Heckenscheren',
+    name: 'Rasentraktoren',
+    href: '/product-category/rasentraktoren',
+    desc: 'Aufsitz- & Frontmäher',
+    icon: (
+      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M7 17a3 3 0 100-6 3 3 0 000 6zm10 0a2 2 0 100-4 2 2 0 000 4zM10 15h5m-9-4V7h6l2 4h4v2" />
+      </svg>
+    ),
+  },
+  {
+    name: 'Kettensäge & Trimmer',
+    href: '/product-category/kettensaege-rasentrimmer',
+    desc: 'Forst & Gartenpflege',
     icon: (
       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
@@ -47,18 +57,8 @@ const defaultCategories = [
     ),
   },
   {
-    name: 'Akku-Gartengeräte',
-    href: '/shop?category=akku-gartengeraete',
-    desc: 'Kabellose Gartenpower',
-    icon: (
-      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M6 7h11a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V9a2 2 0 012-2zm15 4v2M9 12h4m-2-2v4" />
-      </svg>
-    ),
-  },
-  {
     name: 'Zubehör & Ersatzteile',
-    href: '/shop?category=zubehoer',
+    href: '/product-category/zubehoer',
     desc: 'Messer, Akkus & Pflege',
     icon: (
       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
