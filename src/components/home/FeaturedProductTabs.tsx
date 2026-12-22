@@ -70,16 +70,16 @@ const TABS: TabDefinition[] = [
     viewAllHref: '/shop?category=kettensaege-rasentrimmer',
   },
   {
-    id: 'zubehoer',
-    label: 'Zubehör',
-    viewAllLabel: 'Alles Zubehör ansehen',
-    viewAllHref: '/shop?category=zubehoer',
+    id: 'hochlader',
+    label: 'Hochlader',
+    viewAllLabel: 'Alle Hochlader ansehen',
+    viewAllHref: '/product-category/hochlader',
   },
 ];
 
 function classifyProduct(
   p: ProductItem
-): 'maehroboter' | 'rasentraktoren' | 'rasenmaeher' | 'stromerzeuger' | 'werkzeuge' | 'zubehoer' | 'other' {
+): 'maehroboter' | 'rasentraktoren' | 'rasenmaeher' | 'stromerzeuger' | 'werkzeuge' | 'hochlader' | 'other' {
   const t = (
     (p.title || '') +
     ' ' +
@@ -104,8 +104,8 @@ function classifyProduct(
   if (t.includes('kettensäge') || t.includes('kettensaege') || t.includes('rasentrimmer') || t.includes('heckenschere') || t.includes('motorsäge') || t.includes('freischneider') || t.includes('werkzeug') || t.includes('bohr') || t.includes('schleifer')) {
     return 'werkzeuge';
   }
-  if (t.includes('zubehör') || t.includes('zubehoer') || t.includes('ersatzteil') || t.includes('messer') || t.includes('akku') || t.includes('ladegerät')) {
-    return 'zubehoer';
+  if (t.includes('hochlader') || t.includes('anhänger') || t.includes('anhaenger')) {
+    return 'hochlader';
   }
   if (t.includes('rasenmäher') || t.includes('rasenmaeher') || t.includes('mulchmäher') || t.includes('mäher')) {
     return 'rasenmaeher';

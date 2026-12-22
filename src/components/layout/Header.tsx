@@ -245,11 +245,11 @@ export default function Header({
                             <span>Kettensäge &amp; Rasentrimmer</span>
                           </Link>
                           <Link
-                            href="/product-category/zubehoer"
+                            href="/product-category/hochlader"
                             onClick={() => setIsCategoryDropdownOpen(false)}
                             className="flex items-center px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-semibold text-stone-200 hover:text-[#F4A51C] transition"
                           >
-                            <span>Zubehör &amp; Ersatzteile</span>
+                            <span>Hochlader</span>
                           </Link>
                           <Link
                             href="/elektroscooter"
